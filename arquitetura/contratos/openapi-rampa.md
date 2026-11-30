@@ -1,3 +1,6 @@
+> **Substituído por [`openapi.yaml`](openapi.yaml)** — fonte de verdade a partir de 2026-11-30.
+> Este arquivo é mantido como histórico do Trabalho 1.
+
 ```yaml
 openapi: 3.1.0
 info:

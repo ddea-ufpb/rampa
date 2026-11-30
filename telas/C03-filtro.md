@@ -11,5 +11,5 @@
 **Estados:** 
   - `sucesso`: painel de filtros visível e interativo.
 **Regras:** Se nenhuma categoria estiver selecionada (array vazio), o sistema deve tratar como "mostrar todas".
-**Requisitos contrato:** REQ-01 | `GET /api/relatos?categorias={array}`
+**Requisitos contrato:** REQ-01, REQ-10 | `GET /api/relatos?categorias={a,b}`
 **Acessibilidade:** Checkboxes com áreas mínimas de toque de 44x44px. Elementos semânticos de `<fieldset>` e `<legend>` para agrupamento em leitores de tela.

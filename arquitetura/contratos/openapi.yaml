@@ -1,0 +1,680 @@
+openapi: 3.1.0
+info:
+  title: API Rampa - Mapa de Acessibilidade
+  version: 1.1.0
+  description: |
+    Contrato único (fonte de verdade a partir de 2026-11-30) entre o frontend (telas C, R, M)
+    e o backend. Reconcilia as divergências tela × API do Trabalho 1 e incorpora confiabilidade,
+    relato anônimo (captcha + limite por tempo), consulta por área e os endpoints do módulo mapa.
+
+    Regras normativas:
+    - Somente o módulo moderacao escreve `confiabilidade`; consulta e mapa apenas leem.
+    - Nenhuma rota pública expõe identidade do autor (REQ-11).
+    - Relatos `pendente` ou `rejeitado` nunca aparecem em rotas públicas (REQ-04).
+  license:
+    name: MIT
+    identifier: MIT
+
+servers:
+  - url: /api
+
+tags:
+  - name: infra
+  - name: auth
+  - name: relato
+  - name: consulta
+  - name: moderacao
+  - name: mapa
+
+paths:
+  /saude:
+    get:
+      tags: [infra]
+      summary: Verificar saúde da API e dependências
+      operationId: get_saude
+      description: Usado pelo health check do deploy (ADR-0005). Verifica banco e Redis.
+      responses:
+        '200':
+          description: API, banco e Redis operacionais.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Saude'
+        '503':
+          description: Alguma dependência indisponível.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Saude'
+
+  /auth/registro:
+    post:
+      tags: [auth]
+      summary: Criar conta de cidadão
+      operationId: registrar_usuario
+      description: Ação disparada pelo link "Criar conta" da tela R01.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credenciais'
+      responses:
+        '201':
+          description: Conta criada. Retorna o token de acesso.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+        '409':
+          description: E-mail já cadastrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          $ref: '#/components/responses/ErroValidacao'
+
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: Autenticar usuário
+      operationId: autenticar_usuario
+      description: Ação disparada pela tela R01 (Login).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credenciais'
+      responses:
+        '200':
+          description: Autenticação bem-sucedida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Token'
+        '401':
+          description: Credenciais inválidas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          $ref: '#/components/responses/ErroValidacao'
+
+  /relatos:
+    post:
+      tags: [relato]
+      summary: Enviar novo relato de acessibilidade
+      operationId: submit_report
+      description: |
+        Ação disparada pela tela R03 (Formulário). Ingestão assíncrona: o relato é enfileirado
+        (Redis) e persistido com status `pendente` (REQ-02). Autenticação opcional — sem
+        `Authorization`, o campo `captcha_token` é obrigatório (REQ-06) e a origem anônima está
+        sujeita a limite de 5 relatos por hora (REQ-07).
+      security:
+        - {}
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NovoRelato'
+      responses:
+        '202':
+          description: Relato aceito e enfileirado para moderação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RelatoAceito'
+        '401':
+          description: Token de autenticação enviado, porém inválido ou expirado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          $ref: '#/components/responses/ErroValidacao'
+        '429':
+          description: Limite de relatos anônimos por tempo excedido.
+          headers:
+            Retry-After:
+              description: Segundos até nova tentativa ser aceita.
+              schema:
+                type: integer
+                minimum: 1
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+
+    get:
+      tags: [consulta]
+      summary: Consultar relatos aprovados por área
+      operationId: get_relatos
+      description: |
+        Ação disparada pelas telas C01 (Mapa) e C03 (Filtros). Pública. Exige `bbox` OU o trio
+        `lat` + `lng` + `raio_m` (REQ-10); sem nenhum dos dois, responde 422. Retorna apenas
+        relatos `aprovado` (REQ-04).
+      parameters:
+        - name: bbox
+          in: query
+          required: false
+          description: Retângulo `minLng,minLat,maxLng,maxLat` (WGS84).
+          style: form
+          explode: false
+          schema:
+            type: array
+            minItems: 4
+            maxItems: 4
+            items:
+              type: number
+        - name: lat
+          in: query
+          required: false
+          schema:
+            type: number
+            minimum: -90
+            maximum: 90
+        - name: lng
+          in: query
+          required: false
+          schema:
+            type: number
+            minimum: -180
+            maximum: 180
+        - name: raio_m
+          in: query
+          required: false
+          description: Raio em metros a partir de `lat`/`lng`.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 5000
+        - name: categorias
+          in: query
+          required: false
+          description: Lista separada por vírgula. Vazia ou ausente = todas as categorias.
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/Categoria'
+        - name: confiabilidade_min
+          in: query
+          required: false
+          schema:
+            type: number
+            minimum: 0
+            maximum: 1
+      responses:
+        '200':
+          description: Lista de relatos aprovados na área.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Relato'
+        '422':
+          $ref: '#/components/responses/ErroValidacao'
+
+  /relatos/meus:
+    get:
+      tags: [relato]
+      summary: Histórico do cidadão autenticado
+      operationId: get_meus_relatos
+      description: |
+        Ação disparada pela tela R05 (Meus Relatos). O backend filtra exclusivamente pelo
+        usuário do token; nenhum identificador é aceito do cliente. Inclui todos os status.
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Relatos enviados pelo usuário logado.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/MeuRelato'
+        '401':
+          description: Não autenticado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+
+  /relatos/{id}:
+    get:
+      tags: [consulta]
+      summary: Detalhes de um relato aprovado
+      operationId: get_detalhe_relato
+      description: Ação disparada pela tela C02 (Detalhes do Local). Pública; só relatos `aprovado`.
+      parameters:
+        - $ref: '#/components/parameters/RelatoId'
+      responses:
+        '200':
+          description: Dados do relato.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Relato'
+        '404':
+          description: Relato inexistente ou não aprovado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+
+  /moderacao/fila:
+    get:
+      tags: [moderacao]
+      summary: Listar relatos pendentes (FIFO)
+      operationId: get_fila_moderacao
+      description: Ação disparada pela tela M01. Ordenada por `data_envio` crescente (REQ-05).
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Relatos com status `pendente`, do mais antigo ao mais novo.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RelatoModeracao'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '403':
+          $ref: '#/components/responses/SemPermissao'
+
+  /moderacao/relatos/{id}:
+    get:
+      tags: [moderacao]
+      summary: Detalhes de um relato para auditoria
+      operationId: get_relato_moderacao
+      description: Ação disparada pela tela M02 (Auditoria). Qualquer status.
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RelatoId'
+      responses:
+        '200':
+          description: Relato com dados visíveis só ao moderador.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RelatoModeracao'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '403':
+          $ref: '#/components/responses/SemPermissao'
+        '404':
+          description: Relato inexistente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+    patch:
+      tags: [moderacao]
+      summary: Avaliar relato (aprovar ou rejeitar)
+      operationId: avaliar_relato
+      description: |
+        Ação disparada pelas telas M01 ("Aprovar Rápido") e M02. Ao aprovar, a moderação
+        recalcula a confiabilidade do ponto, tratando relatos aprovados da mesma categoria a até
+        15 m como concordância (REQ-08).
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/RelatoId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Avaliacao'
+      responses:
+        '200':
+          description: Status atualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RelatoModeracao'
+        '401':
+          $ref: '#/components/responses/NaoAutenticado'
+        '403':
+          $ref: '#/components/responses/SemPermissao'
+        '404':
+          description: Relato inexistente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '409':
+          description: Relato já avaliado (status diferente de `pendente`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
+        '422':
+          $ref: '#/components/responses/ErroValidacao'
+
+  /mapa/regioes:
+    get:
+      tags: [mapa]
+      summary: Agregação de relatos aprovados por região
+      operationId: get_agregacao_regioes
+      description: Pública. Contagens por região e categoria; nunca expõe autor.
+      parameters:
+        - name: categorias
+          in: query
+          required: false
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              $ref: '#/components/schemas/Categoria'
+      responses:
+        '200':
+          description: Agregados por região.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AgregadoRegiao'
+
+  /mapa/exportacao:
+    get:
+      tags: [mapa]
+      summary: Exportar relatos aprovados para o gestor urbano
+      operationId: exportar_relatos
+      parameters:
+        - name: formato
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [csv, geojson]
+        - name: regiao_id
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Arquivo exportado (sem dados de autor).
+          content:
+            text/csv:
+              schema:
+                type: string
+            application/geo+json:
+              schema:
+                type: object
+        '422':
+          $ref: '#/components/responses/ErroValidacao'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    RelatoId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    ErroValidacao:
+      description: Requisição fora do contrato (REQ-03).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+    NaoAutenticado:
+      description: Token ausente, inválido ou expirado.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+    SemPermissao:
+      description: Usuário autenticado sem papel `moderador`.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+
+  schemas:
+    Categoria:
+      type: string
+      enum: [rampa, piso_tatil, elevador, banheiro]
+
+    StatusRelato:
+      type: string
+      enum: [pendente, aprovado, rejeitado]
+
+    Origem:
+      type: string
+      description: "`osm_semente` = dado externo do OpenStreetMap, exibido como tal na interface."
+      enum: [usuario, osm_semente]
+
+    Credenciais:
+      type: object
+      additionalProperties: false
+      required: [email, senha]
+      properties:
+        email:
+          type: string
+          format: email
+        senha:
+          type: string
+          format: password
+          minLength: 8
+
+    Token:
+      type: object
+      required: [access_token, token_type, papel]
+      properties:
+        access_token:
+          type: string
+        token_type:
+          type: string
+          const: bearer
+        papel:
+          type: string
+          enum: [cidadao, moderador]
+
+    NovoRelato:
+      type: object
+      additionalProperties: false
+      description: |
+        Coordenada (0,0) é rejeitada com 422 (REQ-03). `captcha_token` é obrigatório quando a
+        requisição não traz `Authorization` (REQ-06).
+      required: [latitude, longitude, categoria]
+      properties:
+        latitude:
+          type: number
+          minimum: -90
+          maximum: 90
+        longitude:
+          type: number
+          minimum: -180
+          maximum: 180
+        categoria:
+          $ref: '#/components/schemas/Categoria'
+        descricao:
+          type: string
+          maxLength: 500
+        captcha_token:
+          type: string
+          description: Token Cloudflare Turnstile.
+
+    RelatoAceito:
+      type: object
+      required: [id, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          const: pendente
+
+    Relato:
+      type: object
+      description: Visão pública. Não contém nenhum dado de autor (REQ-11).
+      additionalProperties: false
+      required: [id, latitude, longitude, categoria, status, confiabilidade, origem, data_envio]
+      properties:
+        id:
+          type: string
+          format: uuid
+        latitude:
+          type: number
+        longitude:
+          type: number
+        categoria:
+          $ref: '#/components/schemas/Categoria'
+        descricao:
+          type: [string, 'null']
+        status:
+          $ref: '#/components/schemas/StatusRelato'
+        confiabilidade:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Calculada exclusivamente pelo módulo moderacao (ADR-0004).
+        origem:
+          $ref: '#/components/schemas/Origem'
+        data_envio:
+          type: string
+          format: date-time
+        ultima_confirmacao:
+          type: [string, 'null']
+          format: date-time
+
+    MeuRelato:
+      type: object
+      description: Relato do próprio usuário (R05), em qualquer status.
+      required: [id, categoria, status, data_envio]
+      properties:
+        id:
+          type: string
+          format: uuid
+        latitude:
+          type: number
+        longitude:
+          type: number
+        categoria:
+          $ref: '#/components/schemas/Categoria'
+        descricao:
+          type: [string, 'null']
+        status:
+          $ref: '#/components/schemas/StatusRelato'
+        motivo_rejeicao:
+          type: [string, 'null']
+        data_envio:
+          type: string
+          format: date-time
+
+    RelatoModeracao:
+      type: object
+      description: Visão restrita ao papel moderador.
+      required: [id, latitude, longitude, categoria, status, origem, data_envio, anonimo]
+      properties:
+        id:
+          type: string
+          format: uuid
+        latitude:
+          type: number
+        longitude:
+          type: number
+        categoria:
+          $ref: '#/components/schemas/Categoria'
+        descricao:
+          type: [string, 'null']
+        status:
+          $ref: '#/components/schemas/StatusRelato'
+        confiabilidade:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 1
+        origem:
+          $ref: '#/components/schemas/Origem'
+        data_envio:
+          type: string
+          format: date-time
+        anonimo:
+          type: boolean
+        autor_rotulo:
+          type: [string, 'null']
+          description: E-mail do autor quando logado; null quando anônimo.
+        motivo_rejeicao:
+          type: [string, 'null']
+
+    Avaliacao:
+      type: object
+      additionalProperties: false
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [aprovado, rejeitado]
+        motivo_rejeicao:
+          type: string
+          maxLength: 500
+
+    AgregadoRegiao:
+      type: object
+      required: [regiao_id, nome, total]
+      properties:
+        regiao_id:
+          type: string
+        nome:
+          type: string
+        total:
+          type: integer
+          minimum: 0
+        por_categoria:
+          type: object
+          additionalProperties:
+            type: integer
+            minimum: 0
+        confiabilidade_media:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 1
+
+    Saude:
+      type: object
+      required: [status, db, redis]
+      properties:
+        status:
+          type: string
+          enum: [ok, falha]
+        db:
+          type: string
+          enum: [ok, falha]
+        redis:
+          type: string
+          enum: [ok, falha]
+
+    Erro:
+      type: object
+      required: [detalhe]
+      properties:
+        detalhe:
+          type: string
+        codigo:
+          type: string

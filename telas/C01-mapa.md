@@ -15,5 +15,5 @@
   - `offline`: banner "Sem conexão, mostrando dados em cache".
   - `sem permissão`: aviso amigável sugerindo ativar o GPS.
 **Regras:** Pinos exibidos devem ser limitados a um raio de 5km da visão atual para economizar banda; apenas relatos com status "aprovado" são renderizados.
-**Requisitos contrato:** REQ-01, REQ-04 | `GET /api/relatos?bbox={limites}`
+**Requisitos contrato:** REQ-01, REQ-04, REQ-10 | `GET /api/relatos?bbox={minLng,minLat,maxLng,maxLat}`
 **Acessibilidade:** Leitores de tela devem ler a quantidade de pontos encontrados na visão atual ao finalizar o carregamento. Botões com no mínimo 48x48px.
