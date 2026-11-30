@@ -1,0 +1,15 @@
+{
+  "categorias_recurso": [
+    "rampa",
+    "piso_tatil",
+    "acesso_geral",
+    "barreira_fisica",
+    "nao_identificado"
+  ],
+  "niveis_confiabilidade": [
+    "alta",
+    "media",
+    "baixa"
+  ],
+  "notas": "Classifique conforme as tags e o nome do local."
+}
