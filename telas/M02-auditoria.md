@@ -12,5 +12,5 @@
   - `carregando`: botão pressionado assume ícone de carregamento durante a operação PATCH.
   - `erro`: alerta *toast* se ocorrer falha na aprovação ou expiração da sessão do admin.
 **Regras:** Proteção rigorosa de rotas (Admin apenas). Após o envio da ação, o relato sai do escopo da moderação.
-**Requisitos contrato:** REQ-05 | `PATCH /api/relatos/{id}/status`
+**Requisitos contrato:** REQ-05, REQ-08 | `GET /api/moderacao/relatos/{id}` | `PATCH /api/moderacao/relatos/{id}`
 **Acessibilidade:** Suporte a teclas de atalho (*Shortcuts*) para agilizar a moderação (Ex: Tecla "A" aprova, Tecla "R" rejeita, Esc cancela).

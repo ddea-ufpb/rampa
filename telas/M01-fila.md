@@ -12,5 +12,5 @@
   - `vazio`: "Parabéns, a fila está zerada!".
   - `erro`: mensagem de falha ao buscar a fila.
 **Regras:** Somente usuários com *role* de moderador podem acessar. Os itens devem vir ordenados do mais antigo para o mais novo (FIFO).
-**Requisitos contrato:** REQ-05 | `GET /api/moderacao/pendentes` | `PATCH /api/relatos/{id}/status`
+**Requisitos contrato:** REQ-05 | `GET /api/moderacao/fila` | `PATCH /api/moderacao/relatos/{id}`
 **Acessibilidade:** Navegação completa por teclado via *Tab* para rolar a tabela e acionar botões.

@@ -13,5 +13,5 @@
   - `sucesso`: transição para R04.
   - `erro`: *toast* vermelho indicando falha na API ou falta de internet.
 **Regras:** O usuário deve estar autenticado. A categoria é obrigatória.
-**Requisitos contrato:** REQ-02, REQ-03 | `POST /api/relatos`
+**Requisitos contrato:** REQ-02, REQ-03, REQ-06, REQ-07 | `POST /api/relatos` → 202
 **Acessibilidade:** Labels claros nas categorias para leitores de tela; contraste adequado nos botões de seleção.

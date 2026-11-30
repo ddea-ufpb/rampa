@@ -1,0 +1,172 @@
+---
+description: "Pessoas com deficiência e acompanhantes sabem, antes de sair, se o caminho e o destino são utilizáveis — por relatos moderados com confiabilidade que decai no tempo"
+type: Project
+about: "rampa"
+---
+
+# Rampa
+
+## What This Is
+
+Aplicação web responsiva (PWA mobile-first em React) com API FastAPI + PostGIS + Redis, dividida em
+quatro módulos independentes — **relato**, **moderação**, **consulta** e **mapa**. Cidadãos relatam
+pontos de acessibilidade urbana por categoria; moderadores validam; uma regra de confiabilidade
+(concordância + decaimento no tempo) qualifica cada ponto; qualquer pessoa consulta o mapa filtrando
+por tipo de necessidade. Projeto da disciplina DINF00071 (CI/UFPB, 2026.2).
+
+## Core Value
+
+Pessoas com deficiência e acompanhantes sabem, antes de sair de casa, se o caminho e o destino são
+utilizáveis — por relatos de acessibilidade moderados, com confiabilidade atualizada no tempo.
+
+## Current State
+
+| Attribute | Value |
+|-----------|-------|
+| Type | Application |
+| Version | 0.0.0 |
+| Status | Initializing (especificação pronta, sem código de aplicação) |
+| Last Updated | 2026-11-30 |
+
+**Artefatos existentes (entrada para o planejamento):**
+- `arquitetura/` — arc42 enxuto: C4 (contexto, contêineres), ADR-0001..0003, REQ-01..05 (EARS), OpenAPI, 5 cenários de qualidade, glossário
+- `telas/` — 10 telas (C01–C03, R01–R05, M01–M02), inventário/navegação, diretrizes
+- `coleta/` — pipeline OSM/Overpass de João Pessoa (433 itens no corpus, gabarito rotulado) — Trabalho 2, em andamento
+
+## Requirements
+
+### Core Features
+
+- **relato** — login ou envio anônimo (captcha + limite por tempo), seleção do ponto no mapa, categoria, envio → status `pendente` (REQ-02, REQ-03)
+- **moderacao** — fila FIFO, aprovar/rejeitar (REQ-05), detecção de duplicata, cálculo de **confiabilidade** (concordância + decaimento por meia-vida)
+- **consulta** — busca geoespacial (bbox/raio) e filtro por categoria(s); só aprovados (REQ-04); API pública; p95 < 500ms
+- **mapa** — visualização dos pinos com confiabilidade, agregação por região, exportação para o gestor urbano (REQ-01)
+- **semente** — dados OSM (`coleta/`) carregados como semente, marcados na interface como "dado externo"
+
+### Validated (Shipped)
+None yet.
+
+### Active (In Progress)
+None yet.
+
+### Planned (Next)
+- Fase 1 Fundação (comum à turma): scaffold com CI que falha quando deve, banco com restrições no schema, deploy só com CI verde
+- Fechar CONTRATOS.md (módulos, contratos entre pares, duplo de cada contrato) e reconciliar divergências tela × OpenAPI
+- Implementação por módulo (relato → moderação → consulta → mapa)
+
+### Out of Scope
+- Roteamento ponta a ponta / navegação em tempo real — depende de base de calçadas inexistente
+- Avaliação técnica de conformidade com norma — relato é experiência de uso, não laudo
+- Denúncia formal a órgão público — o sistema informa, não aciona
+- Dados médicos/de deficiência do usuário — o sistema não pergunta quem você é
+
+## Target Users
+
+**Primary:** Pessoa com deficiência (cadeira de rodas, mobilidade reduzida, deficiência visual)
+- Uso na rua, no celular; precisa saber antes de sair se o caminho/destino é utilizável
+
+**Secondary:**
+- Acompanhante/cuidador — planeja trajeto com antecedência
+- Gestor urbano — vê barreiras reclamadas por região e prioriza obra (exportação)
+- Moderador (interno, desktop) — valida relatos
+
+## Context
+
+**Business Context:** Trabalho acadêmico (DINF00071 — Desenvolvimento Dirigido por Especificação com
+Agentes). Ciclo por módulo: Plan → Apply → Unify. Entregas intermediárias a cada seção de implementação.
+
+**Technical Context:** Especificação no padrão arc42 enxuto. Recorte geográfico: João Pessoa (PB).
+Fonte externa: OpenStreetMap via Overpass (tags `wheelchair`, `tactile_paving`, `kerb`, `ramp`).
+
+**Divergências conhecidas a resolver no planejamento:**
+- M01 usa `GET /api/moderacao/pendentes`; OpenAPI define `/moderacao/fila`
+- M01/M02 usam `PATCH /api/relatos/{id}/status`; OpenAPI define `/moderacao/relatos/{id}`
+- R04 espera HTTP 202; OpenAPI devolve 201
+- C01 usa `bbox`, C03 envia array `categorias`; OpenAPI só aceita uma `categoria`
+- Confiabilidade/decaimento e relato anônimo ausentes de REQs e OpenAPI
+- `coleta/gabarito.jsonl` tem 39 linhas; script sorteia 40
+
+## Constraints
+
+### Technical Constraints
+- Validação estrita do contrato: payload fora do schema → 422 (REQ-03); coordenada (0,0) inválida
+- Consulta e mapa **nunca recalculam confiança** — só moderação atribui
+- Cada módulo tem, sozinho: persistência, API, componente concorrente, desempenho medido e testes
+- Rotas de moderação restritas ao papel moderador (REQ-05)
+- Ingestão via fila Redis sem perda de relatos (pico 500 req/s)
+- Free tier do Render tem cold start → medição de p95 contra ambiente local/aquecido
+- OSM sob ODbL → atribuição obrigatória no mapa
+
+### Business Constraints
+- Entrega final: **2026-12-17** (~17 dias a partir do init); entregas intermediárias por seção
+- Equipe: 2 integrantes (Ricardo, José) para 4 módulos — divisão definida no planejamento
+- Infra 100% gratuita
+
+### Compliance Constraints
+- Nenhum dado de saúde/deficiência coletado; autor nunca exposto publicamente
+- Fotos não podem expor pessoas (armazenamento privado)
+- Contagem por região é pública; quem relatou, não
+- Interface WCAG 2.2 AA, pt-BR
+
+## Key Decisions
+
+| Decision | Rationale | Date | Status |
+|----------|-----------|------|--------|
+| FastAPI + Pydantic para a API | Async nativo, validação forte, Swagger automático (ADR-0001) | 2026-11 | Active |
+| PostgreSQL + PostGIS, `Geometry(Point)` | Índice espacial, `ST_DWithin` (ADR-0002) | 2026-11 | Active |
+| Redis como buffer de ingestão/fila | Concorrência sem perda (ADR-0003) | 2026-11 | Active |
+| Frontend React + react-leaflet (tiles OSM) | Escolha do grupo; Leaflet sem chave de API | 2026-11-30 | Active |
+| Confiabilidade = score 0–1 (concordância) × decaimento por meia-vida | Mapa não pode envelhecer e mentir | 2026-11-30 | Active |
+| Relato com login tem peso maior; anônimo permitido com captcha (Turnstile) + rate limit (Redis) | Abertura sem abrir para spam | 2026-11-30 | Active |
+| Dados OSM como semente marcada "dado externo" | Massa crítica antes de usuários reais | 2026-11-30 | Active |
+| Deploy: Vercel (web) + Render (API + consumidor) + Neon (PostGIS) + Upstash (Redis); só com CI verde | Gratuito, deploy automático via GitHub | 2026-11-30 | Active |
+| Init PAUL na raiz (projeto todo) | Coordenar os 4 módulos em um roadmap | 2026-11-30 | Active |
+
+## Success Metrics
+
+| Metric | Target | Current | Status |
+|--------|--------|---------|--------|
+| p95 `GET /relatos` (Locust) | < 500ms | - | Not started |
+| Relatos perdidos em pico 500 req/s | 0 | - | Not started |
+| Requisições fora do contrato processadas | 0 (todas 422) | - | Not started |
+| Testes de regras críticas | 100% passando | - | Not started |
+| Relatos persistidos aptos a consulta radial | 100% | - | Not started |
+| Telas implementadas | 10/10 | 0/10 | Not started |
+| Deploy só com CI verde (CI comprovadamente falha quando deve) | Sim | - | Not started |
+| Decaimento de confiabilidade aplicado e testado | Sim | - | Not started |
+
+## Tech Stack / Tools
+
+| Layer | Technology | Notes |
+|-------|------------|-------|
+| Frontend | React + react-leaflet (PWA, mobile-first) | Tiles OSM; WCAG 2.2 AA |
+| Backend | Python + FastAPI + Pydantic | Rotas async |
+| Banco | PostgreSQL + PostGIS | `Geometry(Point, 4326)` |
+| Fila/rate limit | Redis | Buffer de ingestão + limite anônimo |
+| Captcha | Cloudflare Turnstile | Relato anônimo |
+| Testes/carga | Pytest, Locust | Contrato OpenAPI + regras críticas |
+| Infra local | Docker Compose | api, postgis, redis, web |
+| CI | GitHub Actions | lint + pytest + checagem de contrato |
+| Hosting | Vercel (web), Render (API), Neon (DB), Upstash (Redis) | Free tiers |
+
+## Specialized Flows
+
+See: .paul/SPECIAL-FLOWS.md
+
+Quick Reference:
+- /impeccable → Telas/componentes React
+- /code-review → Todo código antes do UNIFY
+- /security-review → Auth, papéis, captcha, rate limit, privacidade
+- /dataviz → Agregação/gráficos/exportação do módulo mapa
+
+## Links
+
+| Resource | URL |
+|----------|-----|
+| Repository | github.com/ddea-ufpb/rampa |
+| Production | - |
+| Documentation | `arquitetura/README.md` |
+
+---
+*PROJECT.md — Updated when requirements or context change*
+*Created: 2026-11-30*
