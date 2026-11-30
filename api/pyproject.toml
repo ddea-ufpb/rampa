@@ -1,0 +1,25 @@
+[project]
+name = "rampa-api"
+version = "0.1.0"
+description = "Aplicação FastAPI que compõe os routers dos módulos do Rampa"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "nucleo",
+  "relato",
+  "moderacao",
+  "consulta",
+  "mapa",
+]
+
+[tool.uv.sources]
+nucleo = { workspace = true }
+relato = { workspace = true }
+moderacao = { workspace = true }
+consulta = { workspace = true }
+mapa = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.8,<0.12"]
+build-backend = "uv_build"

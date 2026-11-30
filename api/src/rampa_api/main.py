@@ -1,0 +1,58 @@
+"""App FastAPI: monta os routers dos quatro módulos sob /api e expõe /api/saude."""
+
+import asyncio
+
+from consulta.router import router as consulta_router
+from fastapi import APIRouter, FastAPI
+from fastapi.responses import JSONResponse
+from mapa.router import router as mapa_router
+from moderacao.router import router as moderacao_router
+from nucleo.config import get_settings
+from nucleo.db import get_engine
+from redis.asyncio import Redis
+from relato.router import router as relato_router
+from sqlalchemy import text
+
+app = FastAPI(title="API Rampa - Mapa de Acessibilidade", version="1.1.0")
+
+api = APIRouter(prefix="/api")
+
+# Cada verificação de dependência responde em até este tempo, ou conta como falha.
+TIMEOUT_SAUDE_S = 2.0
+
+
+async def _checar_db() -> None:
+    async with get_engine().connect() as conn:
+        await conn.execute(text("SELECT 1"))
+
+
+async def _checar_redis() -> None:
+    redis = Redis.from_url(
+        get_settings().redis_url,
+        socket_connect_timeout=TIMEOUT_SAUDE_S,
+        socket_timeout=TIMEOUT_SAUDE_S,
+    )
+    try:
+        await redis.ping()
+    finally:
+        await redis.aclose()
+
+
+@api.get("/saude", tags=["infra"], operation_id="get_saude")
+async def saude() -> JSONResponse:
+    estado = {"status": "ok", "db": "ok", "redis": "ok"}
+    for nome, checagem in (("db", _checar_db), ("redis", _checar_redis)):
+        try:
+            await asyncio.wait_for(checagem(), timeout=TIMEOUT_SAUDE_S)
+        except Exception:
+            estado[nome] = "falha"
+    if "falha" in estado.values():
+        estado["status"] = "falha"
+        return JSONResponse(estado, status_code=503)
+    return JSONResponse(estado)
+
+
+for modulo_router in (relato_router, moderacao_router, consulta_router, mapa_router):
+    api.include_router(modulo_router)
+
+app.include_router(api)
