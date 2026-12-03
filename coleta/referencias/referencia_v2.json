@@ -1,0 +1,14 @@
+{
+  "categorias_recurso": {
+    "piso_tatil": "Quando houver tactile_paving=yes. Tem prioridade sobre acesso_geral se ambas aparecerem juntas.",
+    "rampa": "Quando houver tag ramp (ex: ramp=separate, ramp=yes) ou guia rebaixada (kerb=lowered, kerb=flush).",
+    "barreira_fisica": "Quando indicar bloqueio ou ausencia de recurso: wheelchair=no, kerb=raised ou tactile_paving=no.",
+    "acesso_geral": "Quando houver apenas wheelchair=yes, wheelchair=designated ou wheelchair=limited sem rampa nem piso tatil.",
+    "nao_identificado": "Quando a tag existir, mas for contraditoria ou insuficiente para definir o recurso."
+  },
+  "regras_desempate_confiabilidade": {
+    "alta": "Nome do local identificado (diferente de 'Sem nome registrado') E tag afirmativa clara (yes, designated).",
+    "media": "Nome identificado com tag parcial (wheelchair=limited), OU 'Sem nome registrado' com tag especifica de infraestrutura (kerb=lowered, ramp=separate, wheelchair=no).",
+    "baixa": "'Sem nome registrado' combinado com tag generica ou limitada (wheelchair=yes em poligono sem nome ou wheelchair=limited)."
+  }
+}

@@ -1,0 +1,707 @@
+{
+  "modo": "pobre",
+  "modelo": "qwen3:1.7b",
+  "temperature": 0,
+  "max_passos": 5,
+  "medidas": {
+    "formato_valido_pct": 100.0,
+    "acuracia_categoria_pct": 27.5,
+    "acuracia_completa_pct": 22.5,
+    "tempo_total_segundos": 243.47,
+    "media_passos_por_item": 1.0,
+    "itens_nao_resolvidos": 0
+  },
+  "matriz_confusao_categoria": {
+    "piso_tatil -> piso_tatil": 1,
+    "acesso_geral -> barreira_fisica": 10,
+    "barreira_fisica -> barreira_fisica": 1,
+    "barreira_fisica -> acesso_geral": 2,
+    "rampa -> barreira_fisica": 1,
+    "acesso_geral -> acesso_geral": 8,
+    "acesso_geral -> rampa": 3,
+    "rampa -> rampa": 1,
+    "acesso_geral -> piso_tatil": 13
+  },
+  "itens": [
+    {
+      "id": "rampa-2026-000004",
+      "texto": "Local: Terminal do Varadouro | Plataforma C - 02 | Tipo: bus_station | Tags: {\"wheelchair\": \"yes\", \"tactile_paving\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "piso_tatil",
+        "confiabilidade": "alta"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "piso_tatil",
+        "confiabilidade": "alta",
+        "justificativa": "Local é um estacionamento de ônibus com presença de piso tátil (tactile_paving: yes) e acesso para cadeirantes (wheelchair: yes)."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": true,
+      "acertou_completo": true
+    },
+    {
+      "id": "rampa-2026-000013",
+      "texto": "Local: Sem nome registrado | Tipo: bus_stop | Tags: {\"wheelchair\": \"limited\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "baixa"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "barreira_fisica",
+        "confiabilidade": "baixa",
+        "justificativa": "Local de tipo 'bus_stop' com tags indicando 'wheelchair: limited' (acessibilidade limitada), o que classifica como barreira física devido à falta de adequação ao uso de cadeirantes."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000014",
+      "texto": "Local: Sem nome registrado | Tipo: bus_stop | Tags: {\"wheelchair\": \"no\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "barreira_fisica",
+        "confiabilidade": "media"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "barreira_fisica",
+        "confiabilidade": "baixa",
+        "justificativa": "Local de parada de ônibus sem nome registrado e sem acesso para cadeirantes, indicando barreira física."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": true,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000016",
+      "texto": "Local: Sem nome registrado | Tipo: bus_stop | Tags: {\"wheelchair\": \"no\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "barreira_fisica",
+        "confiabilidade": "media"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta",
+        "justificativa": "Local é um ponto de parada de ônibus com tags indicando 'wheelchair: no', mas não possui nome registrado, portanto classificado como acesso geral."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000017",
+      "texto": "Local: Sem nome registrado | Tipo: bus_stop | Tags: {\"wheelchair\": \"no\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "barreira_fisica",
+        "confiabilidade": "media"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta",
+        "justificativa": "Local é um ponto de parada de ônibus com tags indicando 'wheelchair: no', mas não possui nome registrado, portanto classificado como acesso geral."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000045",
+      "texto": "Local: Sem nome registrado | Tipo: crossing | Tags: {\"kerb\": \"lowered\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "rampa",
+        "confiabilidade": "media"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "barreira_fisica",
+        "confiabilidade": "media",
+        "justificativa": "Kerb lowered indicates potential physical barrier for pedestrians."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000048",
+      "texto": "Local: Vale Verde Supermercado | Tipo: supermarket | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta",
+        "justificativa": "Local Vale Verde Supermercado possui marcação de acessibilidade para pessoas com mobilidade reduzida (wheelchair: yes), indicando que é acessível a esse grupo."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": true,
+      "acertou_completo": true
+    },
+    {
+      "id": "rampa-2026-000053",
+      "texto": "Local: Studio Pro Cachos | Tipo: hairdresser | Tags: {\"wheelchair\": \"limited\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "media"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "barreira_fisica",
+        "confiabilidade": "baixa",
+        "justificativa": "Local 'Studio Pro Cachos' possui acesso limitado para pessoas com deficiência física, indicando uma barreira física."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000058",
+      "texto": "Local: Paralelo Pub | Tipo: bar | Tags: {\"wheelchair\": \"designated\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta",
+        "justificativa": "Local 'Paralelo Pub' possui área designada para pessoas com deficiência (tag 'wheelchair: designated')."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": true,
+      "acertou_completo": true
+    },
+    {
+      "id": "rampa-2026-000072",
+      "texto": "Local: Sem nome registrado | Tipo: local_urbano | Tags: {\"wheelchair\": \"limited\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "baixa"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "barreira_fisica",
+        "confiabilidade": "media",
+        "justificativa": "Local tipo 'local_urbano' com tags 'wheelchair: limited' indicando barreira física de acesso, embora não haja nome registrado. A classificação considera a presença de restrições ao movimento em área urbana."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000082",
+      "texto": "Local: Mag Shopping | Tipo: mall | Tags: {\"wheelchair\": \"limited\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "media"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "barreira_fisica",
+        "confiabilidade": "media",
+        "justificativa": "Local Mag Shopping possui acesso limitado para pessoas com deficiência visual, conforme marcado nas tags."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000102",
+      "texto": "Local: Super Box Brasil - Bessa | Tipo: supermarket | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta",
+        "justificativa": "Local é supermercado com marcação de acessibilidade para cadeirantes, indicando presença de barreira física de acesso."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": true,
+      "acertou_completo": true
+    },
+    {
+      "id": "rampa-2026-000112",
+      "texto": "Local: Lar da Providência Carneiro da Cunha | Tipo: social_facility | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta",
+        "justificativa": "Local 'Lar da Providência Carneiro da Cunha' é acessível para pessoas com deficiência visual, com tags indicando 'wheelchair: yes'."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": true,
+      "acertou_completo": true
+    },
+    {
+      "id": "rampa-2026-000113",
+      "texto": "Local: Escola Municipal de Ensino Fundamental Aruanda | Tipo: school | Tags: {\"wheelchair\": \"limited\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "media"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "barreira_fisica",
+        "confiabilidade": "media",
+        "justificativa": "Local é escola com tags indicando acesso limitado para pessoas com deficiência, classificando como barreira física devido à falta de adequação ao uso do piso tátil ou rampa."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000115",
+      "texto": "Local: UNIPÊ | Tipo: university | Tags: {\"wheelchair\": \"limited\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "media"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "rampa",
+        "confiabilidade": "baixa",
+        "justificativa": "Local UNIPÊ é uma universidade com acesso limitado para cadeirantes, indicando a presença de uma rampa para facilitar o acesso."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000120",
+      "texto": "Local: Drogasil | Tipo: pharmacy | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "rampa",
+        "confiabilidade": "alta",
+        "justificativa": "Local Drogasil é uma farmácia com rampa para cadeirantes, garantindo acesso adequado."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000126",
+      "texto": "Local: Sem nome registrado | Tipo: parking | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "media"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "rampa",
+        "confiabilidade": "alta",
+        "justificativa": "Local de parqueamento com rampa para cadeirantes, apesar de não ter nome registrado."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000141",
+      "texto": "Local: Bloco 1 | Tipo: apartments | Tags: {\"wheelchair\": \"limited\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "media"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "barreira_fisica",
+        "confiabilidade": "media",
+        "justificativa": "Local 'Bloco 1' é de tipo 'apartments' com tags 'wheelchair: limited', indicando presença de barreira física de acesso para pessoas com mobilidade reduzida."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000143",
+      "texto": "Local: Bloco 3 | Tipo: apartments | Tags: {\"wheelchair\": \"limited\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "media"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "barreira_fisica",
+        "confiabilidade": "media",
+        "justificativa": "Local de apartamentos com acesso limitado para cadeirantes, indicando barreira física devido à falta de rampas ou pavimentação tátil."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000175",
+      "texto": "Local: Sem nome registrado | Tipo: steps | Tags: {\"ramp\": \"separate\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "rampa",
+        "confiabilidade": "media"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "rampa",
+        "confiabilidade": "alta",
+        "justificativa": "O local possui uma rampa separada, tornando-o acessível."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": true,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000215",
+      "texto": "Local: Sem nome registrado | Tipo: yes | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "baixa"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "piso_tatil",
+        "confiabilidade": "media",
+        "justificativa": "Local tipo 'yes' com tag 'wheelchair: yes' indica acessibilidade, mas nome não registrado adiciona incerteza na classificação."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000217",
+      "texto": "Local: Sportike | Tipo: shoes | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "barreira_fisica",
+        "confiabilidade": "alta",
+        "justificativa": "Local 'Sportike' possui marcação de 'wheelchair: yes' indicando que o local não é acessível a pessoas com mobilidade reduzida. Tipo de recurso: calçados (shoes)."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000230",
+      "texto": "Local: Sem nome registrado | Tipo: yes | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "baixa"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "piso_tatil",
+        "confiabilidade": "media",
+        "justificativa": "Local tipo 'yes' com tag 'wheelchair: yes' indica acessibilidade, mas nome não registrado adiciona incerteza na classificação."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000259",
+      "texto": "Local: Esposende | Tipo: shoes | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "piso_tatil",
+        "confiabilidade": "alta",
+        "justificativa": "Local Esposende possui piso tátil para acessibilidade, conforme marcação de tags."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000280",
+      "texto": "Local: Sem nome registrado | Tipo: yes | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "baixa"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "piso_tatil",
+        "confiabilidade": "media",
+        "justificativa": "Local possui marcação de acessibilidade para cadeirantes, mas o nome não foi registrado, causando incerteza sobre sua status como local conhecido."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000288",
+      "texto": "Local: Sem nome registrado | Tipo: yes | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "baixa"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "piso_tatil",
+        "confiabilidade": "media",
+        "justificativa": "Local possui marcação de acessibilidade para cadeirantes, mas o nome não foi registrado, causando incerteza sobre sua status como local conhecido."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000302",
+      "texto": "Local: Passomania | Tipo: shoes | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta",
+        "justificativa": "Local de varejo de calçados com marcação de acessibilidade para cadeirantes."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": true,
+      "acertou_completo": true
+    },
+    {
+      "id": "rampa-2026-000303",
+      "texto": "Local: Orange Eyewear | Tipo: optician | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta",
+        "justificativa": "Local Orange Eyewear é acessível a pessoas com mobilidade reduzida, conforme indicado nas tags."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": true,
+      "acertou_completo": true
+    },
+    {
+      "id": "rampa-2026-000309",
+      "texto": "Local: Renner | Tipo: clothes | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "barreira_fisica",
+        "confiabilidade": "baixa",
+        "justificativa": "Local 'Renner' possui tags indicando presença de barreira física para pessoas com mobilidade reduzida (wheelchair: yes), sendo um local de tipo 'clothes' com acesso limitado."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000328",
+      "texto": "Local: Sem nome registrado | Tipo: yes | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "baixa"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "piso_tatil",
+        "confiabilidade": "media",
+        "justificativa": "Local tipo 'yes' com tag 'wheelchair: yes' indica acessibilidade, mas nome não registrado adiciona incerteza na classificação."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000333",
+      "texto": "Local: Sem nome registrado | Tipo: yes | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "baixa"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "piso_tatil",
+        "confiabilidade": "media",
+        "justificativa": "Local possui marcação de acessibilidade para cadeirantes, mas o nome não foi registrado, causando incerteza sobre sua status como local conhecido."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000347",
+      "texto": "Local: Sem nome registrado | Tipo: yes | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "baixa"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "piso_tatil",
+        "confiabilidade": "media",
+        "justificativa": "Local possui marcação de acessibilidade para cadeirantes, mas o nome não foi registrado, causando incerteza sobre sua status como local conhecido."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000358",
+      "texto": "Local: Sem nome registrado | Tipo: yes | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "baixa"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "piso_tatil",
+        "confiabilidade": "media",
+        "justificativa": "Local possui marcação de acessibilidade para cadeirantes, mas o nome não foi registrado, causando incerteza sobre sua status como local conhecido."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000360",
+      "texto": "Local: Sem nome registrado | Tipo: yes | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "baixa"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "piso_tatil",
+        "confiabilidade": "media",
+        "justificativa": "Local possui marcação de acessibilidade para cadeirantes, mas o nome não foi registrado, causando incerteza sobre sua status como local conhecido."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000367",
+      "texto": "Local: Sem nome registrado | Tipo: yes | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "baixa"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "piso_tatil",
+        "confiabilidade": "media",
+        "justificativa": "Local possui marcação de acessibilidade para cadeirantes, mas o nome não foi registrado, causando incerteza sobre sua status como local conhecido."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000378",
+      "texto": "Local: Gold Strike | Tipo: yes | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta",
+        "justificativa": "Local possui características de acessibilidade para pessoas com deficiência, conforme marcado em tags."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": true,
+      "acertou_completo": true
+    },
+    {
+      "id": "rampa-2026-000380",
+      "texto": "Local: Sem nome registrado | Tipo: yes | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "baixa"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "piso_tatil",
+        "confiabilidade": "media",
+        "justificativa": "Local tipo 'yes' com tag 'wheelchair: yes' indica acessibilidade, mas nome não registrado adiciona incerteza na classificação."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000389",
+      "texto": "Local: Sem nome registrado | Tipo: yes | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "baixa"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "piso_tatil",
+        "confiabilidade": "media",
+        "justificativa": "Local possui marcação de acessibilidade para cadeirantes, mas o nome não foi registrado, causando incerteza sobre sua status como local conhecido."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    },
+    {
+      "id": "rampa-2026-000413",
+      "texto": "Local: Villa Toscana (Unid. Bessa) | Tipo: social_facility | Tags: {\"wheelchair\": \"yes\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "alta",
+        "justificativa": "Local possui acesso para cadeirantes (tags: wheelchair: yes) e não há informações sobre barreiras físicas."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": true,
+      "acertou_completo": true
+    },
+    {
+      "id": "rampa-2026-000415",
+      "texto": "Local: SantaFarra Confeitaria | Tipo: bakery | Tags: {\"wheelchair\": \"limited\"}",
+      "esperado": {
+        "tipo_recurso_ou_barreira": "acesso_geral",
+        "confiabilidade": "media"
+      },
+      "predito": {
+        "tipo_recurso_ou_barreira": "barreira_fisica",
+        "confiabilidade": "baixa",
+        "justificativa": "Local de confeitaria com marcação de 'limited' em tags, indicando barreira física de acesso para cadeirantes."
+      },
+      "resolvido": true,
+      "passos": 1,
+      "acertou_categoria": false,
+      "acertou_completo": false
+    }
+  ]
+}
