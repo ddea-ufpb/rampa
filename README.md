@@ -40,6 +40,9 @@ consultável por tipo de necessidade.
 - Avaliação técnica de conformidade com norma: o relato é experiência de uso, não laudo.
 - Denúncia formal a órgão público: o sistema informa, não aciona.
 - Dados médicos ou de deficiência do usuário: o sistema não pergunta quem você é.
+- Fotos do ponto na v0.1: prioridade ao fluxo de relato, moderação e mapa dentro do prazo.
+- Exclusão de conta na v0.1: o schema mantém `ON DELETE RESTRICT` para autor de relatos.
+- Confirmação de e-mail no cadastro na v0.1.
 
 ## Módulos
 
@@ -48,10 +51,10 @@ concorrente, desempenho medido e testes — os cinco, sozinho.
 
 | # | Módulo | Responsável | O que faz |
 |---|---|---|---|
-| 1 | `relato` | *a definir* | Recebe o relato geolocalizado por categoria, valida e persiste |
-| 2 | `moderacao` | *a definir* | Fila de revisão, detecção de duplicata, concordância entre relatos e decaimento no tempo |
-| 3 | `consulta` | *a definir* | Busca geoespacial e filtros por tipo de acessibilidade; API pública |
-| 4 | `mapa` | *a definir* | Visualização, agregação por região e exportação para o gestor |
+| 1 | `relato` | Ricardo | Recebe o relato geolocalizado por categoria, valida e persiste |
+| 2 | `moderacao` | Ricardo | Fila de revisão, detecção de duplicata, concordância entre relatos e decaimento no tempo |
+| 3 | `consulta` | José | Busca geoespacial e filtros por tipo de acessibilidade; API pública |
+| 4 | `mapa` | José | Visualização, agregação por região e exportação para o gestor |
 
 **Contrato principal:** o relato com seu grau de confiabilidade. Relato publica; moderação atribui
 confiança; consulta e mapa leem — e nunca recalculam confiança por conta própria.

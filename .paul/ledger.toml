@@ -1,0 +1,44 @@
+# .paul/ledger.toml — Session history for cost/time attribution
+# Append-only. BASE extracts for usage analytics cross-reference.
+
+[[entry]]
+action = "plan"
+phase = 1
+plan = "01-01"
+at = "2026-11-30T17:30:00-03:00"
+
+[[entry]]
+action = "apply"
+phase = 1
+plan = "01-01"
+at = "2026-11-30T18:00:00-03:00"
+
+[[entry]]
+action = "unify"
+phase = 1
+plan = "01-01"
+at = "2026-11-30T18:05:00-03:00"
+
+[[entry]]
+action = "plan"
+phase = 1
+plan = "01-02"
+at = "2026-11-30T18:30:00-03:00"
+
+[[entry]]
+action = "apply"
+phase = 1
+plan = "01-02"
+at = "2026-11-30T19:30:00-03:00"
+
+[[entry]]
+action = "unify"
+phase = 1
+plan = "01-02"
+at = "2026-11-30T19:35:00-03:00"
+
+[[entry]]
+action = "plan"
+phase = 1
+plan = "01-03"
+at = "2026-12-10T10:00:00-03:00"

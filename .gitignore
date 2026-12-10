@@ -10,3 +10,6 @@ __pycache__/
 dist/
 build/
 coverage/
+web/node_modules/
+.pytest_cache/
+.ruff_cache/

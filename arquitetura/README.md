@@ -12,8 +12,10 @@
    - ADR 0001 - Framework Backend
    - ADR 0002 - Persistência Geoespacial
    - ADR 0003 - Gerenciamento de Fila/Concorrência
+   - ADR 0004 - Confiabilidade com Decaimento por Meia-vida
+   - ADR 0005 - Deploy Gratuito Condicionado ao CI Verde
 4. Requisitos (EARS)
-5. Contratos de API
+5. Contratos de API — [`contratos/openapi.yaml`](contratos/openapi.yaml) (fonte de verdade) e [`CONTRATOS.md`](../CONTRATOS.md)
 6. Cenários de Qualidade
 7. Glossário
 

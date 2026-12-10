@@ -1,0 +1,67 @@
+# Deploy — Rampa
+
+Decisão: [ADR-0005](arquitetura/adr/ADR-0005.md). Gratuito, automático, **só com CI verde**.
+
+```
+PR ──▶ CI: lint · test · contrato · web-build ──▶ (main protegida: 4 checks + 1 aprovação) ──▶ merge
+push na main ──▶ mesmos 4 checks ──▶ job deploy ──▶ Render (deploy hook) + Vercel (CLI --prod)
+```
+
+- Workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml). O job `deploy` só roda em
+  `push` na `main` e depende dos quatro checks; em PR ele nunca executa.
+- Evidência de "CI que falha quando deve": [PR #4](https://github.com/ddea-ufpb/rampa/pull/4) — teste com falha intencional: job `test` vermelho, merge `BLOCKED`, fechado sem merge.
+
+## Serviços
+
+| Serviço | Papel | Configuração |
+|---|---|---|
+| **Render** | API + consumidor (Docker) | Dockerfile `api/Dockerfile`, contexto na raiz; Health Check Path `/api/saude`; **Auto-Deploy: No** (só o deploy hook publica) |
+| **Neon** (`sa-east-1`) | PostgreSQL + PostGIS | A extensão PostGIS é criada pela migration `0001` |
+| **Upstash** | Redis (fila, rate limit) | URL `rediss://…` |
+| **Vercel** | Frontend `web/` | Projeto com Root Directory `web/`; deploy pela CLI no GitHub Actions (o plano Hobby não importa repositório de organização) |
+
+O container da API aplica `alembic upgrade head` no boot ([`api/entrypoint.sh`](api/entrypoint.sh));
+se a migration falhar, o container não sobe e o Render mantém a versão anterior.
+
+## Variáveis de ambiente no Render
+
+| Variável | Valor |
+|---|---|
+| `DATABASE_URL` | Conexão **direta** do Neon, copiada como o painel entrega (`postgresql://…?sslmode=require…`). A app converte para `postgresql+asyncpg://…?ssl=require` e remove `channel_binding`. A conexão com pooler não é usada: com asyncpg ela exigiria desligar o cache de statements, e o tráfego é baixo. |
+| `REDIS_URL` | URL `rediss://` do Upstash |
+| `JWT_SECRET` | Mesmo valor do segredo do GitHub (`openssl rand -hex 32`) |
+
+## Segredos no GitHub (Settings → Secrets and variables → Actions)
+
+| Segredo | Usado por |
+|---|---|
+| `RENDER_DEPLOY_HOOK_URL` | job `deploy` |
+| `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | job `deploy` |
+| `DATABASE_URL`, `REDIS_URL`, `JWT_SECRET` | reservados (não usados pelo CI; os testes usam service containers) |
+
+Os jobs `lint`, `test`, `contrato` e `web-build` não usam segredos. O job `deploy` roda no
+environment `producao`.
+
+## Rodar localmente
+
+```bash
+cp .env.example .env
+make up && make migrate
+make test
+curl localhost:58000/api/saude
+cd web && npm ci && npm run dev
+```
+
+## Regras e limitações conhecidas
+
+- **Migrations compatíveis com a versão anterior (expand/contract).** A migration roda no boot do
+  container novo, antes do health check. Se o container novo falhar depois de migrar, o Render
+  mantém a imagem antiga sobre o schema já novo. Logo: adicionar coluna/tabela num deploy, remover
+  ou renomear só num deploy seguinte. Boots concorrentes migram um de cada vez (advisory lock em
+  `nucleo/migrations/env.py`).
+- **Frontend pode chegar antes da API.** O deploy hook do Render só enfileira o build; o job publica
+  a Vercel em seguida, sem esperar a API ficar live. Até isso ser resolvido (Fase 6), mudanças de
+  API devem ser aditivas: o frontend novo precisa funcionar com a API anterior.
+- **IP do cliente.** O uvicorn confia em `X-Forwarded-For` de qualquer origem; o valor mais à
+  esquerda é controlado pelo cliente. Rate limit por IP (Fase 2) deve usar o hop adicionado pelo
+  proxy do Render (o mais à direita), não `request.client.host`.

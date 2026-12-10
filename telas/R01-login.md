@@ -12,5 +12,5 @@
   - `erro`: mensagem de texto em vermelho "Credenciais inválidas" ou "Erro de conexão".
   - `sucesso`: transição de tela.
 **Regras:** Inputs não podem ser submetidos em branco. O acesso posterior à fila de criação requer token válido.
-**Requisitos contrato:** Vinculado ao REQ-05 (Segurança de rotas) | `POST /api/auth/login`
+**Requisitos contrato:** Vinculado ao REQ-05 (Segurança de rotas), REQ-06 | `POST /api/auth/login` | `POST /api/auth/registro` — Nota: o relato anônimo é possível sem login (captcha), com peso menor na confiabilidade.
 **Acessibilidade:** Inputs contêm o atributo HTML `autocomplete` apropriado (`email`, `current-password`) para facilitar preenchimento via gerenciador de senhas.

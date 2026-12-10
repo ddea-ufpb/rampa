@@ -1,0 +1,13 @@
+[project]
+name = "moderacao"
+version = "0.1.0"
+description = "Rampa — módulo moderacao: Moderação, duplicatas e confiabilidade"
+requires-python = ">=3.12"
+dependencies = ["fastapi>=0.115", "nucleo"]
+
+[tool.uv.sources]
+nucleo = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.8,<0.12"]
+build-backend = "uv_build"
