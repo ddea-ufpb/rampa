@@ -9,9 +9,10 @@ COPY pyproject.toml uv.lock .python-version ./
 COPY nucleo ./nucleo
 COPY api ./api
 COPY modulos ./modulos
+COPY --chmod=755 api/entrypoint.sh /app/entrypoint.sh
 
 RUN uv sync --frozen --no-dev --package rampa-api
 
 ENV PATH="/app/.venv/bin:$PATH"
 EXPOSE 8000
-CMD ["uvicorn", "rampa_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["/app/entrypoint.sh"]
