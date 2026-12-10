@@ -26,8 +26,17 @@ def _urls() -> tuple[str, str]:
 
 
 async def _recriar_banco(url_base: str, nome: str) -> None:
-    dsn = url_base.replace("postgresql+asyncpg", "postgresql")
-    conexao = await asyncpg.connect(dsn, timeout=5)
+    # Conecta por partes: a query normalizada (ssl=...) não é DSN libpq válido para o asyncpg.
+    url = make_url(url_base)
+    conexao = await asyncpg.connect(
+        host=url.host,
+        port=url.port,
+        user=url.username,
+        password=url.password,
+        database=url.database,
+        ssl=url.query.get("ssl"),
+        timeout=5,
+    )
     try:
         await conexao.execute(f'DROP DATABASE IF EXISTS "{nome}" WITH (FORCE)')
         await conexao.execute(f'CREATE DATABASE "{nome}"')

@@ -6,15 +6,18 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# Parâmetros de query que o asyncpg não aceita na URL (vêm prontos do painel do Neon).
-_PARAMS_NAO_SUPORTADOS = {"channel_binding"}
+# O dialeto asyncpg repassa cada parâmetro da query como kwarg de asyncpg.connect(); parâmetros
+# libpq desconhecidos (channel_binding, options, application_name...) derrubam a conexão.
+# Mantém só o que o asyncpg aceita; traduz os equivalentes da libpq.
+_TRADUCAO_LIBPQ = {"sslmode": "ssl", "connect_timeout": "timeout"}
+_PARAMS_ASYNCPG = {"ssl", "timeout", "command_timeout", "prepared_statement_cache_size"}
 
 
 def normalizar_database_url(url: str) -> str:
     """Converte URLs no formato dos painéis (ex.: Neon) para o dialeto asyncpg do SQLAlchemy.
 
     - `postgres://` / `postgresql://` → `postgresql+asyncpg://`
-    - `sslmode=<x>` → `ssl=<x>`; `channel_binding` é removido.
+    - `sslmode` → `ssl`, `connect_timeout` → `timeout`; demais parâmetros libpq são removidos.
     """
     partes = urlsplit(url)
     esquema = partes.scheme
@@ -24,9 +27,9 @@ def normalizar_database_url(url: str) -> str:
         return url
     query = []
     for chave, valor in parse_qsl(partes.query, keep_blank_values=True):
-        if chave in _PARAMS_NAO_SUPORTADOS:
-            continue
-        query.append(("ssl" if chave == "sslmode" else chave, valor))
+        chave = _TRADUCAO_LIBPQ.get(chave, chave)
+        if chave in _PARAMS_ASYNCPG:
+            query.append((chave, valor))
     return urlunsplit((esquema, partes.netloc, partes.path, urlencode(query), partes.fragment))
 
 

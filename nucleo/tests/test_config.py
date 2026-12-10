@@ -28,3 +28,11 @@ def test_settings_normaliza_e_preserva_rediss(monkeypatch):
     config = Settings(_env_file=None)
     assert config.database_url == "postgresql+asyncpg://u:p@h/db?ssl=require"
     assert config.redis_url == "rediss://default:tok@x.upstash.io:6379"
+
+
+def test_remove_parametros_libpq_que_o_asyncpg_nao_aceita():
+    url = normalizar_database_url(
+        "postgresql://u:p@h/db?sslmode=require&options=endpoint%3Dep-x"
+        "&application_name=rampa&connect_timeout=10"
+    )
+    assert url == "postgresql+asyncpg://u:p@h/db?ssl=require&timeout=10"

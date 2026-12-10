@@ -51,3 +51,17 @@ make test
 curl localhost:58000/api/saude
 cd web && npm ci && npm run dev
 ```
+
+## Regras e limitações conhecidas
+
+- **Migrations compatíveis com a versão anterior (expand/contract).** A migration roda no boot do
+  container novo, antes do health check. Se o container novo falhar depois de migrar, o Render
+  mantém a imagem antiga sobre o schema já novo. Logo: adicionar coluna/tabela num deploy, remover
+  ou renomear só num deploy seguinte. Boots concorrentes migram um de cada vez (advisory lock em
+  `nucleo/migrations/env.py`).
+- **Frontend pode chegar antes da API.** O deploy hook do Render só enfileira o build; o job publica
+  a Vercel em seguida, sem esperar a API ficar live. Até isso ser resolvido (Fase 6), mudanças de
+  API devem ser aditivas: o frontend novo precisa funcionar com a API anterior.
+- **IP do cliente.** O uvicorn confia em `X-Forwarded-For` de qualquer origem; o valor mais à
+  esquerda é controlado pelo cliente. Rate limit por IP (Fase 2) deve usar o hop adicionado pelo
+  proxy do Render (o mais à direita), não `request.client.host`.

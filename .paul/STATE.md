@@ -17,9 +17,9 @@ See: .paul/PROJECT.md (updated 2026-11-30)
 
 Milestone: v0.1 Initial Release
 Phase: 1 of 6 (Fundação) — In Progress
-Plan: 01-03 created, awaiting approval
-Status: PLAN created, ready for APPLY
-Last activity: 2026-12-10 — Respostas do grupo processadas; created .paul/phases/01-fundacao/01-03-PLAN.md
+Plan: 01-03 APPLY — tasks 1–3 feitas; falta checkpoint final (merge PR #2 + deploy)
+Status: APPLY em andamento, aguardando merge do PR #2
+Last activity: 2026-12-10 — CI verde no PR #2; main protegida; PR demo #4 bloqueado e fechado; /code-review e /security-review rodados
 
 Progress:
 - Milestone: [█░░░░░░░░░] 11%
@@ -30,7 +30,7 @@ Progress:
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ○        ○     [Plan created, awaiting approval]
+  ✓        ◐        ○     [APPLY: aguardando checkpoint final]
 ```
 
 ## Accumulated Context
@@ -47,22 +47,23 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - 01-01: POST /relatos → 202; moderação em /moderacao/*; confiabilidade = (1−0,5^Σpesos)×0,5^(dias/180) (ADR-0004)
 
 ### Deferred Issues
-- Divergências tela × OpenAPI (rotas de moderação, 201 vs 202, bbox, array de categorias) — ver PROJECT.md
-- CONTRATOS.md, FI-01 e teste de independência ainda não existem
+- Fase 2 (rate limit por IP): `--forwarded-allow-ips='*'` deixa cliente forjar X-Forwarded-For; limitar por IP deve usar o hop mais à direita (o do proxy do Render), não `request.client.host` — /code-review 01-03
+- Fase 6: job deploy publica Vercel sem esperar o Render ficar live (hook só enfileira); até lá, mudanças de API só aditivas (ver DEPLOY.md)
+- Consulta (Fase 4) deve mapear a view campo a campo (view expõe `geom`)
 
 ### Blockers/Concerns
 - Prazo: 7 dias (10→17/12); Fase 1 atrasada 7 dias — roadmap replanejado sem folga
 - FI-01: seções 7 e 8 (OBR) do Ricardo estão vazias; FI-01 do José não existe
 - Rótulos LLM de coleta/dados.jsonl contradizem tags OSM — semente deve usar regra fixa (Fase 4)
-- Faltam secrets VERCEL_ORG_ID, VERCEL_PROJECT_ID e DATABASE_URL_POOLED no GitHub (REDIS_URL já existe)
+- Render: configuração (env vars, health, Auto-Deploy off) não verificável daqui — conferir no 1º deploy
 - Prazo curto: 17 dias, 2 pessoas, 4 módulos
 - Cold start do Render free vs meta p95 < 500ms
 
 ## Session Continuity
 
 Last session: 2026-12-10
-Stopped at: Plan 01-03 created
-Next action: Review and approve plan, then run /paul:apply .paul/phases/01-fundacao/01-03-PLAN.md
+Stopped at: 01-03 APPLY, checkpoint final (merge PR #2)
+Next action: merge do PR #2 (aprovação de membro ou bypass do admin), verificar deploy, depois /paul:unify
 Resume file: .paul/phases/01-fundacao/01-03-PLAN.md
 
 ---

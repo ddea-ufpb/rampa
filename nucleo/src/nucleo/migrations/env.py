@@ -22,9 +22,14 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
+# Chave fixa: boots concorrentes (restart durante deploy, >1 instância) migram um de cada vez.
+_LOCK_MIGRACAO = 72_617_001
+
+
 def _do_run(connection) -> None:
     context.configure(connection=connection, target_metadata=None)
     with context.begin_transaction():
+        connection.exec_driver_sql(f"SELECT pg_advisory_xact_lock({_LOCK_MIGRACAO})")
         context.run_migrations()
 
 
