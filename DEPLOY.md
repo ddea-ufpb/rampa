@@ -9,7 +9,7 @@ push na main ──▶ mesmos 4 checks ──▶ job deploy ──▶ Render (de
 
 - Workflow: [`.github/workflows/ci.yml`](.github/workflows/ci.yml). O job `deploy` só roda em
   `push` na `main` e depende dos quatro checks; em PR ele nunca executa.
-- Evidência de "CI que falha quando deve": _PR de demonstração — link adicionado após a execução._
+- Evidência de "CI que falha quando deve": [PR #4](https://github.com/ddea-ufpb/rampa/pull/4) — teste com falha intencional: job `test` vermelho, merge `BLOCKED`, fechado sem merge.
 
 ## Serviços
 
