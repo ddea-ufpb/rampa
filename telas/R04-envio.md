@@ -8,6 +8,6 @@
   - Tocar em "Voltar ao Mapa" -> Retorna a navegação normal no C01.
 **Estados:** 
   - `sucesso`: tela estática de confirmação.
-**Regras:** Esta tela só deve ser renderizada se a API retornar HTTP 202/201.
+**Regras:** Esta tela só deve ser renderizada se a API retornar HTTP 202 (relato aceito e enfileirado para moderação).
 **Requisitos contrato:** REQ-02 (Validação do status pendente criado no backend).
 **Acessibilidade:** Foco dinâmico redirecionado automaticamente para o texto de sucesso para que o leitor de tela (VoiceOver/TalkBack) verbalize a vitória imediatamente.

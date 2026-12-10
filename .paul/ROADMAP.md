@@ -12,7 +12,9 @@ Da especificação (Trabalho 1) ao sistema publicado: primeiro a fundação comu
 reconciliados, scaffold, schema com restrições, CI e deploy com portão), depois os quatro módulos
 como fatias verticais (backend + telas) — relato, moderação, consulta e mapa — e por fim a entrega
 com carga, deploy final e documentação. Entrega final: 2026-12-17. Equipe de 2: após a Fase 1, as
-fases 2+3 e 4+5 podem correr em paralelo (uma dupla por integrante).
+fases 2+3 (Ricardo) e 4+5 (José) correm em paralelo.
+
+**Replanejamento 2026-12-10:** Fase 1 atrasou (meta 03/12). Novas datas-alvo abaixo; folga zero.
 
 ## Current Milestone
 
@@ -42,7 +44,7 @@ Phases: 0 of 6 complete
 **Goal:** Base comum executável: contrato único e reconciliado, scaffold com schema que impõe as regras de dados, CI que falha quando deve e deploy que só publica com CI verde.
 **Depends on:** Nothing (first phase)
 **Research:** Unlikely (stack decidida nas ADRs; deploy free tier já escolhido)
-**Target:** 2026-12-03
+**Target:** 2026-12-11 (era 03/12)
 
 **Scope:**
 - CONTRATOS.md + openapi.yaml executável (resolve divergências tela × API)
@@ -60,7 +62,7 @@ Phases: 0 of 6 complete
 **Goal:** Cidadão envia relato (logado ou anônimo com captcha e limite) que entra na fila sem perda e aparece como `pendente`.
 **Depends on:** Phase 1 (contrato e schema)
 **Research:** Likely (Turnstile server-side, padrão de consumidor Redis em FastAPI)
-**Target:** 2026-12-07
+**Target:** 2026-12-13 (era 07/12) — Ricardo
 
 **Scope:**
 - Auth (registro/login, papéis), `POST /relatos` → 202 + fila Redis + consumidor
@@ -72,7 +74,7 @@ Phases: 0 of 6 complete
 **Goal:** Moderador decide relatos pendentes; sistema detecta duplicatas e mantém confiabilidade (concordância × meia-vida).
 **Depends on:** Phase 2 (relatos pendentes existem)
 **Research:** Unlikely
-**Target:** 2026-12-10
+**Target:** 2026-12-15 (era 10/12) — Ricardo
 
 **Scope:**
 - Fila FIFO, aprovar/rejeitar (REQ-05), detecção de duplicata
@@ -84,11 +86,12 @@ Phases: 0 of 6 complete
 **Goal:** Qualquer pessoa encontra pontos aprovados por área e categoria com p95 < 500ms.
 **Depends on:** Phase 1 (schema); usa duplo do contrato de confiabilidade até a Fase 3 entregar
 **Research:** Unlikely
-**Target:** 2026-12-10
+**Target:** 2026-12-13 (era 10/12) — José
 
 **Scope:**
+- Migration 0002: categorias `acesso_geral` e `barreira_fisica` (contrato + schema)
 - `GET /relatos` por bbox/raio + múltiplas categorias; `GET /relatos/{id}`
-- Carga da semente OSM ("dado externo")
+- Carga da semente OSM ("dado externo") a partir de `coleta/dados.jsonl`, categoria por regra fixa sobre as tags (não pelo rótulo LLM)
 - Locust p95; telas C01–C03
 
 ### Phase 5: Mapa e Gestor
@@ -96,7 +99,7 @@ Phases: 0 of 6 complete
 **Goal:** Gestor urbano vê barreiras agregadas por região e exporta os dados.
 **Depends on:** Phase 4 (consulta)
 **Research:** Unlikely
-**Target:** 2026-12-14
+**Target:** 2026-12-15 (era 14/12) — José
 
 **Scope:**
 - Agregação por região, exportação CSV/GeoJSON
@@ -107,7 +110,7 @@ Phases: 0 of 6 complete
 **Goal:** Sistema publicado, medido e documentado.
 **Depends on:** Phases 2–5
 **Research:** Unlikely
-**Target:** 2026-12-17
+**Target:** 2026-12-16 a 2026-12-17
 
 **Scope:**
 - Teste de carga 500 req/s sem perda; p95 final

@@ -15,10 +15,10 @@ Módulos, contratos entre pares e o duplo de cada contrato (FI-02).
 
 | # | Módulo | Responsável | Dono de (escrita) | Endpoints (openapi.yaml) | Telas |
 |---|---|---|---|---|---|
-| 1 | `relato` | *a definir (Ricardo / José)* | tabela `usuario`, inserção em `relato` (status `pendente`), stream `relatos:ingestao`, contador de rate limit | `POST /auth/registro`, `POST /auth/login`, `POST /relatos`, `GET /relatos/meus` | R01–R05 |
-| 2 | `moderacao` | *a definir* | tabela `moderacao`, colunas `status`/`motivo_rejeicao`/`confiabilidade`/`ultima_confirmacao` de `relato`, agrupamento de duplicatas | `GET /moderacao/fila`, `GET /moderacao/relatos/{id}`, `PATCH /moderacao/relatos/{id}` | M01–M02 |
-| 3 | `consulta` | *a definir* | carga da semente OSM (`origem = osm_semente`); somente leitura de `relatos_publicos` | `GET /relatos`, `GET /relatos/{id}` | C01–C03 |
-| 4 | `mapa` | *a definir* | tabela `regiao`; somente leitura de `relatos_publicos` | `GET /mapa/regioes`, `GET /mapa/exportacao` | visão do gestor |
+| 1 | `relato` | Ricardo | tabela `usuario`, inserção em `relato` (status `pendente`), stream `relatos:ingestao`, contador de rate limit | `POST /auth/registro`, `POST /auth/login`, `POST /relatos`, `GET /relatos/meus` | R01–R05 |
+| 2 | `moderacao` | Ricardo | tabela `moderacao`, colunas `status`/`motivo_rejeicao`/`confiabilidade`/`ultima_confirmacao` de `relato`, agrupamento de duplicatas | `GET /moderacao/fila`, `GET /moderacao/relatos/{id}`, `PATCH /moderacao/relatos/{id}` | M01–M02 |
+| 3 | `consulta` | José | carga da semente OSM (`origem = osm_semente`); somente leitura de `relatos_publicos` | `GET /relatos`, `GET /relatos/{id}` | C01–C03 |
+| 4 | `mapa` | José | tabela `regiao`; somente leitura de `relatos_publicos` | `GET /mapa/regioes`, `GET /mapa/exportacao` | visão do gestor |
 
 Cada módulo tem, sozinho: persistência, API, componente concorrente, desempenho medido e testes.
 

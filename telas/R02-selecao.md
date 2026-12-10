@@ -12,6 +12,6 @@
   - `obtendo posição`: tela com alerta ou esqueleto indicando busca do GPS físico do aparelho.
   - `sem permissão`: aviso solicitando ativação de GPS, caso esteja desativado.
   - `offline`: erro de "Sem internet para carregar o mapa".
-**Regras:** O usuário deve estar autenticado. As coordenadas não podem ser (0,0).
+**Regras:** Login opcional (relato anônimo é permitido, com captcha em R03). As coordenadas não podem ser (0,0).
 **Requisitos contrato:** REQ-03 | Apenas gerenciamento de estado local (SPA); sem chamada à API no momento.
 **Acessibilidade:** Prompt visual legível indicando "Arraste o mapa para ajustar o pino".

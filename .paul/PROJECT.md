@@ -26,7 +26,7 @@ utilizáveis — por relatos de acessibilidade moderados, com confiabilidade atu
 | Type | Application |
 | Version | 0.0.0 |
 | Status | Initializing (especificação pronta, sem código de aplicação) |
-| Last Updated | 2026-11-30 |
+| Last Updated | 2026-12-10 |
 
 **Artefatos existentes (entrada para o planejamento):**
 - `arquitetura/` — arc42 enxuto: C4 (contexto, contêineres), ADR-0001..0003, REQ-01..05 (EARS), OpenAPI, 5 cenários de qualidade, glossário
@@ -59,6 +59,10 @@ None yet.
 - Avaliação técnica de conformidade com norma — relato é experiência de uso, não laudo
 - Denúncia formal a órgão público — o sistema informa, não aciona
 - Dados médicos/de deficiência do usuário — o sistema não pergunta quem você é
+- Fotos do ponto (v0.1) — prazo; prioridade a relato, moderação e mapa
+- Exclusão de conta (v0.1) — schema mantém `ON DELETE RESTRICT`
+- Confirmação de e-mail no cadastro (v0.1) — prazo
+- Refresh token (v0.1) — JWT de 24 h basta
 
 ## Target Users
 
@@ -99,7 +103,8 @@ Fonte externa: OpenStreetMap via Overpass (tags `wheelchair`, `tactile_paving`, 
 
 ### Business Constraints
 - Entrega final: **2026-12-17** (~17 dias a partir do init); entregas intermediárias por seção
-- Equipe: 2 integrantes (Ricardo, José) para 4 módulos — divisão definida no planejamento
+- Equipe: 2 integrantes — **Ricardo**: relato + moderação (fases 2–3); **José**: consulta + mapa (fases 4–5)
+- Prazo apertado: em 2026-12-10 a Fase 1 ainda não terminou (meta era 03/12); restam 7 dias
 - Infra 100% gratuita
 
 ### Compliance Constraints
@@ -121,6 +126,17 @@ Fonte externa: OpenStreetMap via Overpass (tags `wheelchair`, `tactile_paving`, 
 | Dados OSM como semente marcada "dado externo" | Massa crítica antes de usuários reais | 2026-11-30 | Active |
 | Deploy: Vercel (web) + Render (API + consumidor) + Neon (PostGIS) + Upstash (Redis); só com CI verde | Gratuito, deploy automático via GitHub | 2026-11-30 | Active |
 | Init PAUL na raiz (projeto todo) | Coordenar os 4 módulos em um roadmap | 2026-11-30 | Active |
+| Código por módulo em `modulos/<nome>/` (uv workspace) | Independência visível na árvore | 2026-11-30 | Active |
+| Vercel via CLI no GitHub Actions (não import direto) | Hobby não importa repositório de organização | 2026-12-10 | Active |
+| `main` protegida: PR + checks `lint`, `test`, `contrato`, `web-build`; revisão do outro integrante com bypass de admin | Pedido do grupo (A1.3, A5.9) | 2026-12-10 | Active |
+| Migrations no entrypoint do container antes do uvicorn | Render free sem pre-deploy command | 2026-12-10 | Active |
+| Neon `sa-east-1`; Render/Upstash na região mais próxima; domínios padrão | Latência e custo zero | 2026-12-10 | Active |
+| Auth: sem confirmação de e-mail; JWT 24 h sem refresh; 1º moderador via `make criar-moderador`; moderadores da demo: Ricardo e José | Prazo | 2026-12-10 | Active |
+| Turnstile (conta Cloudflare do Ricardo); limite anônimo 5/h por IP via `X-Forwarded-For` | Confirmado pelo grupo | 2026-12-10 | Active |
+| Categorias `acesso_geral` e `barreira_fisica` entram no contrato e no schema (Fase 4) | 281+146 dos 433 pontos OSM são acesso geral/barreira | 2026-12-10 | Active |
+| Semente: categoria derivada das **tags OSM por regra fixa**; rótulo LLM só como sinal auxiliar | Rótulos LLM contradizem tags (55 `wheelchair=yes`→barreira; 11 meio-fio rebaixado→barreira) | 2026-12-10 | Proposed |
+| Regiões: bairros de JP (OSM `admin_level=10` ou IBGE/PMJP) em GeoJSON versionado | Sem dependência externa em runtime | 2026-12-10 | Active |
+| Exportação CSV + GeoJSON; p95 medido localmente; sem meta de cobertura | Confirmado pelo grupo | 2026-12-10 | Active |
 
 ## Success Metrics
 
