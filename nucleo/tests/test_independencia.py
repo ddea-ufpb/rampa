@@ -31,3 +31,8 @@ def test_modulo_nao_importa_outro_modulo(modulo):
         if _imports(arquivo) & proibidos
     }
     assert not violacoes, f"imports entre módulos: {violacoes}"
+
+
+def test_demo_ci_vermelho():
+    # PR de demonstração: falha de propósito para provar que o CI bloqueia o merge.
+    assert 1 == 2, "falha intencional (PR de demonstração, não fazer merge)"
