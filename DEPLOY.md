@@ -54,6 +54,11 @@ cd web && npm ci && npm run dev
 
 ## Regras e limitações conhecidas
 
+- **Merges na `main` são feitos pelo Ricardo.** O projeto da Vercel está no time Hobby do Ricardo,
+  e o plano Hobby bloqueia deploys de commits cujo autor não é do time (`TEAM_ACCESS_REQUIRED`).
+  O commit de merge leva o autor de quem clicou em merge; se outra pessoa fizer o merge, o job
+  `deploy` falha na Vercel (a API no Render segue normalmente).
+
 - **Migrations compatíveis com a versão anterior (expand/contract).** A migration roda no boot do
   container novo, antes do health check. Se o container novo falhar depois de migrar, o Render
   mantém a imagem antiga sobre o schema já novo. Logo: adicionar coluna/tabela num deploy, remover

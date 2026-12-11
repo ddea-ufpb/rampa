@@ -18,7 +18,7 @@ See: .paul/PROJECT.md (updated 2026-11-30)
 Milestone: v0.1 Initial Release
 Phase: 1 of 6 (Fundação) — In Progress
 Plan: 01-03 APPLY — tasks 1–3 feitas; falta checkpoint final (merge PR #2 + deploy)
-Status: APPLY em andamento, aguardando merge do PR #2
+Status: APPLY em andamento, aguardando 1º deploy (Render + merge pelo Ricardo)
 Last activity: 2026-12-10 — CI verde no PR #2; main protegida; PR demo #4 bloqueado e fechado; /code-review e /security-review rodados
 
 Progress:
@@ -44,6 +44,7 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - 2026-12-10: respostas do grupo processadas (01-03-PERGUNTAS.md): Ricardo fases 2–3, José fases 4–5; Vercel via CLI; categorias acesso_geral/barreira_fisica; fotos e exclusão de conta fora da v0.1
 - Layout: código por módulo em modulos/<nome>/ (uv workspace), nucleo/ compartilhado, api/ compõe routers
 - 01-02: portas do host 55432/56379/58000 em 127.0.0.1; autor_id ON DELETE RESTRICT; regras de dados como CHECK nomeado + teste
+- 2026-12-10: merges na main só pelo Ricardo (Vercel Hobby exige autor do time); PR #2 mergeado como admin
 - 01-01: POST /relatos → 202; moderação em /moderacao/*; confiabilidade = (1−0,5^Σpesos)×0,5^(dias/180) (ADR-0004)
 
 ### Deferred Issues
@@ -55,15 +56,15 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - Prazo: 7 dias (10→17/12); Fase 1 atrasada 7 dias — roadmap replanejado sem folga
 - FI-01: seções 7 e 8 (OBR) do Ricardo estão vazias; FI-01 do José não existe
 - Rótulos LLM de coleta/dados.jsonl contradizem tags OSM — semente deve usar regra fixa (Fase 4)
-- Render: configuração (env vars, health, Auto-Deploy off) não verificável daqui — conferir no 1º deploy
+- 1º deploy (merge do PR #2, 2026-12-10) falhou: Render sem configuração (Ricardo vai configurar); Vercel bloqueou com TEAM_ACCESS_REQUIRED (autor do merge fora do time Hobby)
 - Prazo curto: 17 dias, 2 pessoas, 4 módulos
 - Cold start do Render free vs meta p95 < 500ms
 
 ## Session Continuity
 
 Last session: 2026-12-10
-Stopped at: 01-03 APPLY, checkpoint final (merge PR #2)
-Next action: merge do PR #2 (aprovação de membro ou bypass do admin), verificar deploy, depois /paul:unify
+Stopped at: 01-03 APPLY, checkpoint final (1º deploy pendente)
+Next action: Ricardo configura Render e faz merge do PR docs/deploy-merge-ricardo (dispara deploy); verificar /api/saude e URL Vercel; depois /paul:unify
 Resume file: .paul/phases/01-fundacao/01-03-PLAN.md
 
 ---
