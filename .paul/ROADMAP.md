@@ -20,7 +20,7 @@ fases 2+3 (Ricardo) e 4+5 (José) correm em paralelo.
 
 **v0.1 Initial Release** (v0.1.0)
 Status: In progress
-Phases: 0 of 6 complete
+Phases: 1 of 6 complete (17%)
 
 ## Phases
 
@@ -30,7 +30,7 @@ Phases: 0 of 6 complete
 
 | Phase | Name | Plans | Status | Completed |
 |-------|------|-------|--------|-----------|
-| 1 | Fundação | 3 | In progress (2/3) | - |
+| 1 | Fundação | 3/3 | ✅ Complete | 2026-12-15 |
 | 2 | Relato | TBD | Not started | - |
 | 3 | Moderação | TBD | Not started | - |
 | 4 | Consulta | TBD | Not started | - |
@@ -55,7 +55,7 @@ Phases: 0 of 6 complete
 **Plans:**
 - [x] 01-01: Contratos reconciliados (CONTRATOS.md, openapi.yaml, REQs/ADRs/telas sincronizados)
 - [x] 01-02: Scaffold + docker compose + schema PostGIS com restrições + pytest
-- [ ] 01-03: CI que falha quando deve + deploy só com CI verde
+- [x] 01-03: CI que falha quando deve + deploy só com CI verde
 
 ### Phase 2: Relato
 
@@ -118,4 +118,4 @@ Phases: 0 of 6 complete
 
 ---
 *Roadmap created: 2026-11-30*
-*Last updated: 2026-11-30*
+*Last updated: 2026-12-15 (Fase 1 completa)*

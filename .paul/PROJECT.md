@@ -25,8 +25,8 @@ utilizáveis — por relatos de acessibilidade moderados, com confiabilidade atu
 |-----------|-------|
 | Type | Application |
 | Version | 0.0.0 |
-| Status | Initializing (especificação pronta, sem código de aplicação) |
-| Last Updated | 2026-12-10 |
+| Status | Fase 1 completa — fundação publicada; módulos ainda só com scaffold |
+| Last Updated | 2026-12-15 |
 
 **Artefatos existentes (entrada para o planejamento):**
 - `arquitetura/` — arc42 enxuto: C4 (contexto, contêineres), ADR-0001..0003, REQ-01..05 (EARS), OpenAPI, 5 cenários de qualidade, glossário
@@ -44,15 +44,16 @@ utilizáveis — por relatos de acessibilidade moderados, com confiabilidade atu
 - **semente** — dados OSM (`coleta/`) carregados como semente, marcados na interface como "dado externo"
 
 ### Validated (Shipped)
-None yet.
+- ✓ Contrato único reconciliado (CONTRATOS.md + openapi.yaml) — Phase 1
+- ✓ Banco com regras de dados no schema (CHECKs nomeados, view pública com decaimento) — Phase 1
+- ✓ CI que falha quando deve (PR #4 bloqueado) e deploy só com CI verde (Render + Vercel) — Phase 1
 
 ### Active (In Progress)
 None yet.
 
 ### Planned (Next)
-- Fase 1 Fundação (comum à turma): scaffold com CI que falha quando deve, banco com restrições no schema, deploy só com CI verde
-- Fechar CONTRATOS.md (módulos, contratos entre pares, duplo de cada contrato) e reconciliar divergências tela × OpenAPI
-- Implementação por módulo (relato → moderação → consulta → mapa)
+- Implementação por módulo: relato e moderação (Ricardo), consulta e mapa (José) — escopo a recortar para 17/12
+- Entrega: carga, p95, README
 
 ### Out of Scope
 - Roteamento ponta a ponta / navegação em tempo real — depende de base de calçadas inexistente
@@ -104,7 +105,7 @@ Fonte externa: OpenStreetMap via Overpass (tags `wheelchair`, `tactile_paving`, 
 ### Business Constraints
 - Entrega final: **2026-12-17** (~17 dias a partir do init); entregas intermediárias por seção
 - Equipe: 2 integrantes — **Ricardo**: relato + moderação (fases 2–3); **José**: consulta + mapa (fases 4–5)
-- Prazo apertado: em 2026-12-10 a Fase 1 ainda não terminou (meta era 03/12); restam 7 dias
+- Prazo apertado: Fase 1 fechou em 2026-12-15 (meta era 03/12); restam 2 dias para as fases 2–6
 - Infra 100% gratuita
 
 ### Compliance Constraints
@@ -137,6 +138,9 @@ Fonte externa: OpenStreetMap via Overpass (tags `wheelchair`, `tactile_paving`, 
 | Semente: categoria derivada das **tags OSM por regra fixa**; rótulo LLM só como sinal auxiliar | Rótulos LLM contradizem tags (55 `wheelchair=yes`→barreira; 11 meio-fio rebaixado→barreira) | 2026-12-10 | Proposed |
 | Regiões: bairros de JP (OSM `admin_level=10` ou IBGE/PMJP) em GeoJSON versionado | Sem dependência externa em runtime | 2026-12-10 | Active |
 | Exportação CSV + GeoJSON; p95 medido localmente; sem meta de cobertura | Confirmado pelo grupo | 2026-12-10 | Active |
+| Merges na `main` só pelo Ricardo | Vercel Hobby bloqueia deploy de commit de autor fora do time (`TEAM_ACCESS_REQUIRED`) | 2026-12-10 | Active |
+| Render usa conexão direta do Neon (sem pooler) | asyncpg + pooler em modo transação exige desligar statement cache | 2026-12-10 | Active |
+| Migrations expand/contract; mudanças de API aditivas até a Fase 6 | Hook do Render só enfileira; Vercel pode publicar antes da API | 2026-12-10 | Active |
 
 ## Success Metrics
 
@@ -148,7 +152,7 @@ Fonte externa: OpenStreetMap via Overpass (tags `wheelchair`, `tactile_paving`, 
 | Testes de regras críticas | 100% passando | - | Not started |
 | Relatos persistidos aptos a consulta radial | 100% | - | Not started |
 | Telas implementadas | 10/10 | 0/10 | Not started |
-| Deploy só com CI verde (CI comprovadamente falha quando deve) | Sim | - | Not started |
+| Deploy só com CI verde (CI comprovadamente falha quando deve) | Sim | Sim (PR #4; run 48840184045) | ✓ Met |
 | Decaimento de confiabilidade aplicado e testado | Sim | - | Not started |
 
 ## Tech Stack / Tools
@@ -180,9 +184,10 @@ Quick Reference:
 | Resource | URL |
 |----------|-----|
 | Repository | github.com/ddea-ufpb/rampa |
-| Production | - |
+| Production | https://rampa-web-tau.vercel.app (web) · https://rampa-k7zy.onrender.com/api/saude (API) |
 | Documentation | `arquitetura/README.md` |
 
 ---
 *PROJECT.md — Updated when requirements or context change*
+*Last updated: 2026-12-15 after Phase 1*
 *Created: 2026-11-30*
