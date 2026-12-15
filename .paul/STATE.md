@@ -19,7 +19,7 @@ Milestone: v0.1 Initial Release
 Phase: 2 of 6 (Relato) — In Progress
 Plan: 02-03 completo (3 de 4); próximo: 02-04
 Status: Ready to plan 02-04 (bloqueado pela base do frontend) ou backend da Fase 3
-Last activity: 2026-12-15 — relato anônimo, limites e carga implementados; TURNSTILE_SECRET no Render confirmado pelo usuário
+Last activity: 2026-12-15 — PR #12 mergeado; produção na 1.4.0, TURNSTILE_SECRET conferido (captcha falso → 422)
 
 Progress:
 - Milestone: [██░░░░░░░░] 17% (1 de 6 fases)
@@ -73,7 +73,7 @@ Feature branches merged: none
 
 Last session: 2026-12-15
 Stopped at: 02-03 fechado
-Next action: após o deploy, conferir TURNSTILE_SECRET (captcha falso → 422); cobrar José; escolher 02-04 ou Fase 3
+Next action: planejar o backend da Fase 3 (moderação) ou o 02-04, que depende da base do frontend; cobrar José
 Resume file: .paul/phases/02-relato/02-03-SUMMARY.md
 
 ---
