@@ -17,20 +17,20 @@ See: .paul/PROJECT.md (updated 2026-12-15)
 
 Milestone: v0.1 Initial Release
 Phase: 2 of 6 (Relato) — In Progress
-Plan: 02-01 completo (1 de 4); próximo: 02-02
-Status: Ready to plan 02-02
-Last activity: 2026-12-15 — 02-01 implementado: registro, login, papéis, CLI de moderador, CORS
+Plan: 02-02 completo (2 de 4); próximo: 02-03
+Status: Ready to plan 02-03
+Last activity: 2026-12-15 — 02-02 implementado: POST /relatos logado, consumidor, GET /relatos/meus
 
 Progress:
 - Milestone: [██░░░░░░░░] 17% (1 de 6 fases)
-- Phase 2: [██░░░░░░░░] 25% (1 de 4 planos)
+- Phase 2: [█████░░░░░] 50% (2 de 4 planos)
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ✓        ✓     [Loop 02-01 fechado]
+  ✓        ✓        ✓     [Loop 02-02 fechado]
 ```
 
 ## Accumulated Context
@@ -42,6 +42,7 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - 01-03: 4 checks obrigatórios na main protegida (bypass de admin); deploy só em push na main após CI verde
 - 01-03: merges na main só pelo Ricardo (Vercel Hobby); Render com conexão direta do Neon; migrations no boot com advisory lock; mudanças de API aditivas (expand/contract)
 - 02-01: moderador conferido no banco por exigir_moderador; promover conta exige a senha atual; erros via nucleo.erros.ErroApi
+- 02-02: contrato C1 é a tabela relato (pendente); stream interno ao relato, consumido no processo da API
 - Responsáveis: Ricardo fases 2–3, José fases 4–5
 - 2026-12-15 (PR #8): escopo completo, 10 telas; consumidor no processo da API; um pino por grupo; demais decisões em PROJECT.md
 
@@ -49,6 +50,8 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - Fase 2 (rate limit por IP): `--forwarded-allow-ips='*'` deixa cliente forjar X-Forwarded-For; usar o hop mais à direita (proxy do Render), não `request.client.host`
 - 02-03: `/auth/*` publicado sem limite de tentativas e com fila de hash sem teto; o limitador deve cobrir login e registro
 - JWT_SECRET: Ricardo confirmou o cadastro no Render (2026-12-15); a API aceitaria o valor de desenvolvimento de .env.example, então vale conferir que é outro
+- 02-02: suporte do Upstash a streams/BLOCK não confirmado pela documentação; testar em produção após o deploy
+- 02-02: repetir envio após timeout cria segundo relato (sem chave de idempotência); moderação trata como duplicata
 - Fase 4: consulta deve mapear a view campo a campo (view expõe `geom`)
 - Fase 6: job deploy publica Vercel sem esperar o Render ficar live; até lá, mudanças de API só aditivas
 
@@ -63,15 +66,15 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - Entrega: print do PR #4 a cargo do Ricardo
 
 ### Git State
-Branch: fases-2-6-decisoes (a partir de respostas-ricardo, PR #8)
+Branch: fase-02-relato-envio (a partir da main, após o PR #9)
 Feature branches merged: none
 
 ## Session Continuity
 
 Last session: 2026-12-15
-Stopped at: 02-01 fechado; PR aberto para a main
-Next action: /paul:plan 02-02 (POST /relatos logado, stream, consumidor, GET /relatos/meus); cobrar respostas do José
-Resume file: .paul/phases/02-relato/02-01-SUMMARY.md
+Stopped at: 02-02 fechado
+Next action: teste da fila em produção após o deploy; /paul:plan 02-03 (anônimo, limites, Locust); cobrar respostas do José
+Resume file: .paul/phases/02-relato/02-02-SUMMARY.md
 
 ---
 *STATE.md — Updated after every significant action*

@@ -34,7 +34,7 @@ Phases: 1 of 6 complete (17%)
 | Phase | Name | Plans | Status | Completed |
 |-------|------|-------|--------|-----------|
 | 1 | Fundação | 3/3 | ✅ Complete | 2026-12-15 |
-| 2 | Relato | 1/4 | In progress | - |
+| 2 | Relato | 2/4 | In progress | - |
 | 3 | Moderação | TBD | Not started | - |
 | 4 | Consulta | TBD | Not started | - |
 | 5 | Mapa e Gestor | TBD | Not started | - |
@@ -76,7 +76,7 @@ Phases: 1 of 6 complete (17%)
 
 **Plans:**
 - [x] 02-01: Auth (registro/login JWT, papéis, CLI de moderador) + CORS
-- [ ] 02-02: `POST /relatos` logado + stream + consumidor + `GET /relatos/meus`
+- [x] 02-02: `POST /relatos` logado + stream + consumidor + `GET /relatos/meus`
 - [ ] 02-03: Relato anônimo (Turnstile + limite por IP), limite no login, Locust 500 req/s
 - [ ] 02-04: Telas R01–R05 (depende da base do frontend)
 
