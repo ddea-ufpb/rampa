@@ -17,9 +17,9 @@ See: .paul/PROJECT.md (updated 2026-11-30)
 
 Milestone: v0.1 Initial Release
 Phase: 1 of 6 (Fundação) — In Progress
-Plan: 01-03 APPLY — tasks 1–3 feitas; falta checkpoint final (merge PR #2 + deploy)
-Status: APPLY em andamento, aguardando 1º deploy (Render + merge pelo Ricardo)
-Last activity: 2026-12-10 — CI verde no PR #2; main protegida; PR demo #4 bloqueado e fechado; /code-review e /security-review rodados
+Plan: 01-03 APPLY — tasks 1–3 feitas; falta só verificar a API no Render
+Status: APPLY em andamento, aguardando URL do serviço no Render
+Last activity: 2026-12-15 — PR #5 mergeado pelo Ricardo (11/12); job deploy verde; frontend no ar em https://rampa-web-tau.vercel.app
 
 Progress:
 - Milestone: [█░░░░░░░░░] 11%
@@ -30,7 +30,7 @@ Progress:
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ◐        ○     [APPLY: aguardando checkpoint final]
+  ✓        ◐        ○     [APPLY: falta verificar /api/saude no Render]
 ```
 
 ## Accumulated Context
@@ -53,19 +53,18 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - Consulta (Fase 4) deve mapear a view campo a campo (view expõe `geom`)
 
 ### Blockers/Concerns
-- Prazo: 7 dias (10→17/12); Fase 1 atrasada 7 dias — roadmap replanejado sem folga
+- Prazo: 2 dias (15→17/12) e as Fases 2–5 não começaram no repositório; as metas das Fases 2 e 4 (13/12) venceram e as das Fases 3 e 5 são hoje. Recortar escopo antes de planejar a próxima fase
 - FI-01: seções 7 e 8 (OBR) do Ricardo estão vazias; FI-01 do José não existe
 - Rótulos LLM de coleta/dados.jsonl contradizem tags OSM — semente deve usar regra fixa (Fase 4)
-- 1º deploy (merge do PR #2, 2026-12-10) falhou: Render sem configuração (Ricardo vai configurar); Vercel bloqueou com TEAM_ACCESS_REQUIRED (autor do merge fora do time Hobby)
-- Prazo curto: 17 dias, 2 pessoas, 4 módulos
+- Render não verificado: job deploy verde só prova que o hook aceitou o pedido. Falta a URL do serviço para testar /api/saude
 - Cold start do Render free vs meta p95 < 500ms
 
 ## Session Continuity
 
-Last session: 2026-12-10
-Stopped at: 01-03 APPLY, checkpoint final (1º deploy pendente)
-Next action: Ricardo configura Render e faz merge do PR docs/deploy-merge-ricardo (dispara deploy); verificar /api/saude e URL Vercel; depois /paul:unify
-Resume file: .paul/phases/01-fundacao/01-03-PLAN.md
+Last session: 2026-12-15
+Stopped at: 01-03 APPLY, checkpoint final (frontend verificado; API no Render não verificada)
+Next action: obter a URL do Render, testar /api/saude, rodar /paul:unify do 01-03 e recortar o escopo das Fases 2–6
+Resume file: .paul/HANDOFF-2026-12-15.md
 
 ---
 *STATE.md — Updated after every significant action*
