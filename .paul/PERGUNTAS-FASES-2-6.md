@@ -12,7 +12,7 @@ No repositório, os quatro módulos (`modulos/relato`, `moderacao`, `consulta`, 
 vazio, e `web/` só tem a página inicial. As metas das Fases 2 e 4 (13/12) já passaram. **Restam 2 dias.**
 Sem recorte, não cabe.
 
-**Como responder:** direto neste arquivo, na linha `Resposta:`, e commit na branch `perguntas-fases-2-6`.
+**Como responder:** direto neste arquivo, na linha `Resposta:`, numa branch nova (ex.: `respostas-ricardo`, `respostas-jose`) com PR para a `main`; dá para editar pelo próprio GitHub (lápis → "Create a new branch").
 Quase toda pergunta já traz uma **proposta**; se concordar, basta responder `OK`.
 
 Legenda: 🔴 bloqueia o planejamento de hoje · 🟡 bloqueia a fase do módulo · 🟢 pode esperar
