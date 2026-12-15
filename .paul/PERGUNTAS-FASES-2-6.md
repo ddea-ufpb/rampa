@@ -25,17 +25,17 @@ Legenda: 🔴 bloqueia o planejamento de hoje · 🟡 bloqueia a fase do módulo
 
 1. Vocês têm código de relato, moderação, consulta, mapa ou telas que ainda não está no GitHub? Se sim,
    façam push numa branch (pode estar quebrado) e digam o nome da branch.
-   - Ricardo — Resposta:
+   - Ricardo — Resposta: Não, não há código de relato/moderação fora do GitHub.
    - José — Resposta:
 
 ### G2. A entrega de 17/12 🔴
 
 2. O que exatamente é entregue e avaliado em 17/12: repositório, demonstração ao vivo, apresentação,
-   relatório? **Até que horas?** Resposta:
+   relatório? **Até que horas?** Resposta: Conforme alinhado com o professor, o prazo foi reajustado e não precisamos mais nos preocupar com o deadline de 17/12.
 3. A disciplina exige as **10 telas** implementadas, ou as telas do Trabalho 1 eram só especificação e
-   basta o fluxo funcionando? Resposta:
+   basta o fluxo funcionando? Resposta: Serão entregues as **10 telas** implementadas conforme o escopo completo.
 4. Cada um tem quantas horas disponíveis em 15, 16 e 17/12?
-   - Ricardo — Resposta:
+   - Ricardo — Resposta: Todo o período da tarde para os três dias
    - José — Resposta:
 
 ### G3. Recorte de escopo 🔴
@@ -46,36 +46,36 @@ desempenho medido e testes.
 
 | # | Item | Módulo | Proposta | Resposta |
 |---|---|---|---|---|
-| 1 | Registro/login com JWT (R01) | relato | Mantém | |
-| 2 | `POST /relatos` → 202 + stream Redis + consumidor que grava `pendente` | relato | Mantém (é o componente concorrente) | |
-| 3 | Relato anônimo com Turnstile + 5/h por IP (429) | relato | Mantém (REQ-06/07) | |
-| 4 | R02 seleção no mapa + R03 formulário + R04 confirmação | relato | Mantém | |
-| 5 | R05 Meus relatos (`GET /relatos/meus`) | relato | **Corta** (endpoint fica, tela sai) | |
-| 6 | Fila FIFO + aprovar/rejeitar (M01) | moderacao | Mantém | |
-| 7 | M02 auditoria com mini-mapa e atalhos A/R/Esc | moderacao | **Simplifica**: detalhe na própria M01, sem atalhos | |
-| 8 | Duplicata 15 m + confiabilidade (ADR-0004) | moderacao | Mantém (REQ-08/09) | |
-| 9 | `GET /relatos` por bbox/raio + categorias; `GET /relatos/{id}` | consulta | Mantém | |
-| 10 | Semente OSM (433 pontos) + migration 0002 (categorias novas) | consulta | Mantém | |
-| 11 | C01 mapa + C02 detalhe + C03 filtros | consulta | Mantém; **corta** modo offline/cache do C01 | |
-| 12 | Locust p95 < 500 ms em `GET /relatos` | consulta | Mantém (local, como na ADR-0005) | |
-| 13 | Agregação por bairro (`GET /mapa/regioes`) | mapa | Mantém | |
-| 14 | Exportação CSV + GeoJSON | mapa | Mantém | |
-| 15 | Visão do gestor | mapa | **Simplifica**: tabela por bairro + 1 gráfico de barras, sem mapa coroplético | |
-| 16 | Carga 500 req/s sem perda (Fase 6) | relato | Mantém, medido localmente | |
-| 17 | PWA / service worker | web | **Corta** | |
+| 1 | Registro/login com JWT (R01) | relato | Mantém | Mantém |
+| 2 | `POST /relatos` → 202 + stream Redis + consumidor que grava `pendente` | relato | Mantém (é o componente concorrente) | Mantém |
+| 3 | Relato anônimo com Turnstile + 5/h por IP (429) | relato | Mantém (REQ-06/07) | Mantém |
+| 4 | R02 seleção no mapa + R03 formulário + R04 confirmação | relato | Mantém | Mantém |
+| 5 | R05 Meus relatos (`GET /relatos/meus`) | relato | **Corta** (endpoint fica, tela sai) | **Mantém** (com o reajuste de prazo e entrega das 10 telas) |
+| 6 | Fila FIFO + aprovar/rejeitar (M01) | moderacao | Mantém | Mantém |
+| 7 | M02 auditoria com mini-mapa e atalhos A/R/Esc | moderacao | **Simplifica**: detalhe na própria M01, sem atalhos | **Mantém** (como tela M02 dedicada para fechar as 10 telas) |
+| 8 | Duplicata 15 m + confiabilidade (ADR-0004) | moderacao | Mantém (REQ-08/09) | Mantém |
+| 9 | `GET /relatos` por bbox/raio + categorias; `GET /relatos/{id}` | consulta | Mantém | Mantém |
+| 10 | Semente OSM (433 pontos) + migration 0002 (categorias novas) | consulta | Mantém | Mantém |
+| 11 | C01 mapa + C02 detalhe + C03 filtros | consulta | Mantém; **corta** modo offline/cache do C01 | Mantém (corta apenas modo offline/cache) |
+| 12 | Locust p95 < 500 ms em `GET /relatos` | consulta | Mantém (local, como na ADR-0005) | Mantém |
+| 13 | Agregação por bairro (`GET /mapa/regioes`) | mapa | Mantém | Mantém |
+| 14 | Exportação CSV + GeoJSON | mapa | Mantém | Mantém |
+| 15 | Visão do gestor | mapa | **Simplifica**: tabela por bairro + 1 gráfico de barras, sem mapa coroplético | **Mantém** (como tela dedicada para fechar as 10 telas) |
+| 16 | Carga 500 req/s sem perda (Fase 6) | relato | Mantém, medido localmente | Mantém |
+| 17 | PWA / service worker | web | **Corta** | Corta |
 
 ### G4. Quem roda o ciclo PAUL de cada módulo 🔴
 
 5. O README diz que cada módulo roda Plan → Audit → Apply → Unify. Cada um roda os planos dos próprios
    módulos (com o Claude na sua máquina), ou os planos saem daqui e vocês executam/revisam?
-   Resposta:
+   Resposta: Os planos podem sair daqui (ou serem gerados por cada um na própria máquina) e cada um executa e revisa os próprios módulos.
 
 ### G5. Merge e revisão 🟡
 
 6. A `main` exige 1 aprovação, e **só os merges do Ricardo publicam na Vercel** (os merges de outra
    pessoa deixam o job `deploy` vermelho e não publicam o frontend). Proposta: José abre PR → Ricardo
    aprova e faz merge; PR do Ricardo → José aprova, Ricardo faz merge. Ricardo consegue fazer merge
-   várias vezes por dia em 15–17/12? Resposta:
+   várias vezes por dia em 15–17/12? Resposta: OK. Consigo aprovar e fazer os merges na `main` várias vezes ao dia.
 
 ### G6. Frontend compartilhado (`web/`) 🔴
 
@@ -84,22 +84,22 @@ Os dois módulos de cada um têm telas no mesmo app React. Sem uma base comum, v
 7. Proposta: **José** monta primeiro a base (React Router, componente de mapa react-leaflet com
    atribuição OSM, cliente HTTP com `VITE_API_URL`, layout), porque C01 é a tela inicial. Ricardo
    reutiliza o componente de mapa em R02 e, até lá, desenvolve contra o mock do contrato
-   (`prism mock arquitetura/contratos/openapi.yaml`, duplo C4). OK? Resposta:
+   (`prism mock arquitetura/contratos/openapi.yaml`, duplo C4). OK? Resposta: OK (por mim, Ricardo, fechado; aguardando confirmação do José).
 8. A API precisa liberar CORS para `https://rampa-web-tau.vercel.app` (e `http://localhost:5173`) e a
    Vercel precisa de `VITE_API_URL=https://rampa-k7zy.onrender.com/api`. Quem configura no painel da
-   Vercel (Ricardo é o único com acesso)? Resposta:
+   Vercel (Ricardo é o único com acesso)? Resposta: Ricardo já configurou `VITE_API_URL=https://rampa-k7zy.onrender.com/api` no painel da Vercel e liberará o CORS na API para `https://rampa-web-tau.vercel.app` e `http://localhost:5173`.
 
 ### G7. Cold start na demonstração 🟢
 
 9. A primeira chamada à API levou **53 s** (o plano free do Render hiberna após 15 min sem uso).
    Proposta: abrir `/api/saude` uns 2 minutos antes de demonstrar; sem ping automático. OK?
-   Resposta:
+   Resposta: OK.
 
 ### G8. FI-01 🟡
 
 10. As seções 7 e 8 do `FI-01_Ricardo.md` estão vazias e o FI-01 do José não existe. As respostas das
     Partes R e J abaixo (concorrência, desempenho, dados) são o conteúdo dessas seções. Podemos montar a
-    partir delas um rascunho para cada um revisar? Até quando precisa estar pronto? Resposta:
+    partir delas um rascunho para cada um revisar? Até quando precisa estar pronto? Resposta: OK, pode gerar o rascunho a partir das respostas para revisarmos e fecharmos antes da entrega final.
 
 ---
 
@@ -111,32 +111,32 @@ Os dois módulos de cada um têm telas no mesmo app React. Sem uma base comum, v
     Proposta: o consumidor roda **dentro do processo da API** como tarefa de fundo (lifespan do FastAPI),
     lendo o stream `relatos:ingestao` com *consumer group* (`XREADGROUP`), gravando com
     `INSERT … ON CONFLICT (id) DO NOTHING` (idempotente) e só depois `XACK`. Se o processo cair, a
-    mensagem não confirmada é reprocessada (`XAUTOCLAIM`). OK? Resposta:
+    mensagem não confirmada é reprocessada (`XAUTOCLAIM`). OK? Resposta: OK.
 12. **Turnstile:** a conta Cloudflare já existe? Proposta: site key em `VITE_TURNSTILE_SITE_KEY`
     (Vercel), secret em `TURNSTILE_SECRET` (Render); em teste e desenvolvimento, as chaves de teste
-    oficiais da Cloudflare (sempre passam / sempre falham). Já estão cadastradas? Resposta:
+    oficiais da Cloudflare (sempre passam / sempre falham). Já estão cadastradas? Resposta: OK. Conta Cloudflare criada, widget configurado para `rampa-web-tau.vercel.app` e `localhost`, e chaves `VITE_TURNSTILE_SITE_KEY` (Vercel) e `TURNSTILE_SECRET` (Render) já cadastradas.
 13. **IP para o limite anônimo:** usar o **último** valor de `X-Forwarded-For` (o que o proxy do Render
-    acrescenta), não o primeiro (o cliente forja). OK? Resposta:
+    acrescenta), não o primeiro (o cliente forja). OK? Resposta: OK.
 14. **Peso do relato:** o relato de um usuário logado tem peso 1,0 e o anônimo 0,5. O peso é gravado no
-    relato na hora da ingestão (coluna `anonimo` já existe), e a moderação o lê. OK? Resposta:
+    relato na hora da ingestão (coluna `anonimo` já existe), e a moderação o lê. OK? Resposta: OK.
 15. **Desempenho medido do relato:** Locust contra `POST /relatos` local, subindo até 500 req/s por
-    1 min, e depois conferir que `XLEN`/linhas no banco = requisições 202 (0 perdas). OK? Resposta:
+    1 min, e depois conferir que `XLEN`/linhas no banco = requisições 202 (0 perdas). OK? Resposta: OK.
 
 ### R-b. Moderação 🟡
 
 16. **Dois moderadores decidem o mesmo relato ao mesmo tempo:** o schema já impede duas decisões; o
     segundo `PATCH` recebe **409** (já está no contrato). Esse é o componente concorrente da moderação.
-    OK? Resposta:
+    OK? Resposta: OK.
 17. **Fila "em tempo real" (M01):** proposta: recarregar a cada 15 s (polling), sem WebSocket/SSE. OK?
-    Resposta:
+    Resposta: OK.
 18. **Duplicatas no mapa:** quando dois relatos aprovados da mesma categoria estão a ≤ 15 m, o mapa mostra
     **um pino** (o mais recente, com a confiabilidade do grupo) ou **todos**? Hoje a view
-    `relatos_publicos` devolve todos, e o José precisa saber. Proposta: um pino por grupo. Resposta:
+    `relatos_publicos` devolve todos, e o José precisa saber. Proposta: um pino por grupo. Resposta: OK (um pino por grupo).
 19. **Quando recalcular:** a confiabilidade (concordância) é recalculada só na aprovação, para todos os
     relatos do grupo, e `ultima_confirmacao` do grupo vira a data da aprovação; o decaimento é aplicado na
-    leitura pela view. OK? Resposta:
+    leitura pela view. OK? Resposta: OK.
 20. **Autor na moderação:** M01/M02 mostram o e-mail de quem relatou (ou "Anônimo"). Só o moderador vê.
-    OK, ou mostrar só "Logado"/"Anônimo"? Resposta:
+    OK, ou mostrar só "Logado"/"Anônimo"? Resposta: OK (mostrar o e-mail para o moderador, ou "Anônimo").
 
 ---
 
@@ -152,7 +152,7 @@ Os dois módulos de cada um têm telas no mesmo app React. Sem uma base comum, v
     confiabilidade, mas a carga da semente é da consulta. Proposta: a carga grava a semente como
     `aprovado`, `origem = osm_semente`, e a confiabilidade vem de uma **função da moderação**
     (`calcular_confiabilidade(pesos, ultima_confirmacao)`) chamada pela carga, nunca recalculada na
-    consulta. Ricardo e José, OK? Resposta:
+    consulta. Ricardo e José, OK? Resposta: OK (Ricardo). [Aguardando José]
 23. **`wheelchair=limited`:** na resposta anterior ficou "acesso parcial/pendente de revisão". Na prática:
     (a) entra como `aprovado` na categoria `acesso_geral` com descrição "acesso parcial"; (b) entra como
     `pendente` e vai para a fila do moderador (enche a fila com dezenas de itens OSM); (c) fica de fora.
@@ -160,7 +160,7 @@ Os dois módulos de cada um têm telas no mesmo app React. Sem uma base comum, v
 24. **Categorias novas no relato:** depois da migration 0002, o formulário R03 também oferece
     `acesso_geral` e `barreira_fisica`, ou só a semente usa essas categorias? (Afeta o Ricardo e o
     `maxItems: 4` do filtro de categorias no contrato, que vira 6.) Proposta: R03 também oferece.
-    Resposta:
+    Resposta: OK (Ricardo — R03 também oferece as duas categorias). [Aguardando José]
 
 ### J-c. Consulta 🟡
 
@@ -193,9 +193,9 @@ Os dois módulos de cada um têm telas no mesmo app React. Sem uma base comum, v
 
 ## Parte E — Entrega (Fase 6) 🟢
 
-33. Quem tira o print do PR #4 (CI vermelho + merge bloqueado) para a entrega? Resposta:
+33. Quem tira o print do PR #4 (CI vermelho + merge bloqueado) para a entrega? Resposta: Ricardo tira o print do PR #4.
 34. README final: precisa de seção de desempenho (p95 medido, carga 500 req/s) e de instruções de uso,
-    ou isso vai num relatório separado? Resposta:
+    ou isso vai num relatório separado? Resposta: Colocar diretamente no `README.md` final (seção de desempenho com p95/500 req/s e instruções de uso) para centralizar e evitar trabalho duplicado.
 
 ---
 
