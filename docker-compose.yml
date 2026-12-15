@@ -17,6 +17,8 @@ services:
 
   redis:
     image: redis:7-alpine
+    # A fila sobrevive a um restart do container, como no Upstash.
+    command: redis-server --appendonly yes
     ports:
       - "127.0.0.1:${RAMPA_REDIS_PORT:-56379}:6379"
     healthcheck:

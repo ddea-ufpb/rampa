@@ -1137,6 +1137,7 @@ dependencies = [
     { name = "fastapi" },
     { name = "nucleo" },
     { name = "pydantic", extra = ["email"] },
+    { name = "redis" },
 ]
 
 [package.metadata]
@@ -1145,6 +1146,7 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.115" },
     { name = "nucleo", editable = "nucleo" },
     { name = "pydantic", extras = ["email"], specifier = ">=2.9" },
+    { name = "redis", specifier = ">=5.2" },
 ]
 
 [[package]]

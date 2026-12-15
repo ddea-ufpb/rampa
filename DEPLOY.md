@@ -68,6 +68,18 @@ Se a conta já existe, o comando pede a **senha atual dela** e só então promov
 impede promover uma conta que outra pessoa registrou com o e-mail do moderador, já que o cadastro não
 confirma e-mail. Se for esse o caso, use outro e-mail.
 
+## Fila de relatos
+
+`POST /api/relatos` enfileira em `relatos:ingestao` (Upstash) e um consumidor, no mesmo processo da
+API, grava no banco. Se a API cair ou hibernar, os relatos esperam na fila; os que estavam sendo
+gravados são retomados cerca de 1 minuto depois de ela voltar.
+
+- **Cota do Upstash:** o plano gratuito dá 500 mil comandos por mês. Ocioso, o consumidor usa até 6 por
+  minuto (no máximo ~260 mil por mês). Cada relato enviado soma alguns comandos.
+- **Relatos que não puderam ser gravados** vão para `relatos:falhas` (os 1000 mais recentes) e geram um
+  erro no log do Render. Para ver: console do Upstash → `XRANGE relatos:falhas - +`. Esse stream contém a
+  descrição e o id do autor: não copie para issues nem PRs.
+
 ## Regras e limitações conhecidas
 
 - **Merges na `main` são feitos pelo Ricardo.** O projeto da Vercel está no time Hobby do Ricardo,
