@@ -17,20 +17,20 @@ See: .paul/PROJECT.md (updated 2026-12-15)
 
 Milestone: v0.1 Initial Release
 Phase: 2 of 6 (Relato) — In Progress
-Plan: 02-03 created, awaiting approval
-Status: PLAN created, ready for APPLY
-Last activity: 2026-12-15 — fila verificada em produção (PR #10); criado .paul/phases/02-relato/02-03-PLAN.md
+Plan: 02-03 completo (3 de 4); próximo: 02-04
+Status: Ready to plan 02-04 (bloqueado pela base do frontend) ou backend da Fase 3
+Last activity: 2026-12-15 — relato anônimo, limites e carga implementados; TURNSTILE_SECRET no Render confirmado pelo usuário
 
 Progress:
 - Milestone: [██░░░░░░░░] 17% (1 de 6 fases)
-- Phase 2: [█████░░░░░] 50% (2 de 4 planos)
+- Phase 2: [███████░░░] 75% (3 de 4 planos)
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ○        ○     [Plan created, awaiting approval]
+  ✓        ✓        ✓     [Loop 02-03 fechado]
 ```
 
 ## Accumulated Context
@@ -47,7 +47,8 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - 2026-12-15 (PR #8): escopo completo, 10 telas; consumidor no processo da API; um pino por grupo; demais decisões em PROJECT.md
 
 ### Deferred Issues
-- 02-03 (limite por IP): o Render não documenta a posição do visitante em X-Forwarded-For; o último valor (decisão do grupo) pode ser um proxy. Medir em produção antes de ativar limites
+- 02-03: medido no Render: visitante = 3º valor da direita de X-Forwarded-For (PR #11)
+- 02-03: conta com login limitada a 60 relatos por hora (decisão do usuário); contagem na memória da API
 - 02-03: `/auth/*` publicado sem limite de tentativas e com fila de hash sem teto; o limitador deve cobrir login e registro
 - Produção tem 1 conta e 1 relato de teste (teste-fila-69794760@example.com; pendente): rejeitar na Fase 3 ou apagar no banco
 - 02-02: repetir envio após timeout cria segundo relato (sem chave de idempotência); moderação trata como duplicata
@@ -71,9 +72,9 @@ Feature branches merged: none
 ## Session Continuity
 
 Last session: 2026-12-15
-Stopped at: Plan 02-03 created
-Next action: aprovar e rodar /paul:apply .paul/phases/02-relato/02-03-PLAN.md; cobrar respostas do José
-Resume file: .paul/phases/02-relato/02-03-PLAN.md
+Stopped at: 02-03 fechado
+Next action: após o deploy, conferir TURNSTILE_SECRET (captcha falso → 422); cobrar José; escolher 02-04 ou Fase 3
+Resume file: .paul/phases/02-relato/02-03-SUMMARY.md
 
 ---
 *STATE.md — Updated after every significant action*

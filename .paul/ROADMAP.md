@@ -34,7 +34,7 @@ Phases: 1 of 6 complete (17%)
 | Phase | Name | Plans | Status | Completed |
 |-------|------|-------|--------|-----------|
 | 1 | Fundação | 3/3 | ✅ Complete | 2026-12-15 |
-| 2 | Relato | 2/4 | In progress | - |
+| 2 | Relato | 3/4 | In progress | - |
 | 3 | Moderação | TBD | Not started | - |
 | 4 | Consulta | TBD | Not started | - |
 | 5 | Mapa e Gestor | TBD | Not started | - |
@@ -70,14 +70,14 @@ Phases: 1 of 6 complete (17%)
 **Scope:**
 - Auth (registro/login, papéis), `POST /relatos` → 202 + fila Redis + consumidor no processo da API
 - CORS para a Vercel e `localhost:5173`
-- Relato anônimo: Turnstile + rate limit (429), IP pelo último `X-Forwarded-For`
+- Relato anônimo: Turnstile + rate limit (429), IP pelo 3º valor da direita de `X-Forwarded-For` (medido no Render)
 - Locust em `POST /relatos`: até 500 req/s por 1 min, 0 perdas (local)
 - Telas R01–R05
 
 **Plans:**
 - [x] 02-01: Auth (registro/login JWT, papéis, CLI de moderador) + CORS
 - [x] 02-02: `POST /relatos` logado + stream + consumidor + `GET /relatos/meus`
-- [ ] 02-03: Relato anônimo (Turnstile + limite por IP), limite no login, Locust 500 req/s
+- [x] 02-03: Relato anônimo (Turnstile + limite por IP), limite no login, Locust 500 req/s
 - [ ] 02-04: Telas R01–R05 (depende da base do frontend)
 
 ### Phase 3: Moderação
