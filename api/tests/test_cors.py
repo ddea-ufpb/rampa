@@ -46,3 +46,10 @@ async def test_erro_500_chega_legivel_ao_frontend(monkeypatch):
     assert resposta.status_code == 500
     assert resposta.headers["access-control-allow-origin"] == origem
     assert resposta.json()["codigo"] == "erro_interno"
+
+
+async def test_barra_final_nao_redireciona_para_http():
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as cliente:
+        resposta = await cliente.post("/api/relatos/", json={})
+    assert resposta.status_code == 404
+    assert "location" not in resposta.headers

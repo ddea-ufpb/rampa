@@ -6,16 +6,33 @@ import uuid
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 
+import httpx
 from nucleo.auth import UsuarioToken
 from nucleo.erros import ErroApi
+from nucleo.limites import (
+    LimitadorIndisponivel,
+    Limite,
+    conferir,
+    consumir,
+    consumir_local,
+    devolver,
+)
 from nucleo.modelos import Categoria
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, model_validator
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
+from relato.captcha import exigir_token, verificar_captcha
+
 STREAM = "relatos:ingestao"
 CAMPO = "dados"
 TIMEOUT_ENFILEIRAR_S = 2.5
+LIMITE_ANONIMO = Limite("anonimo", maximo=5, janela_s=3600)
+# Cada verificação é uma chamada à Cloudflare; captcha recusado não gasta o limite de relatos.
+LIMITE_CAPTCHA = Limite("captcha", maximo=30, janela_s=900)
+# O cadastro não pede captcha nem confirma e-mail: sem teto, uma conta lotaria a moderação.
+# Contado na memória da API, para não somar um comando do Redis por relato.
+LIMITE_CONTA = Limite("conta", maximo=60, janela_s=3600)
 
 logger = logging.getLogger("rampa.relato")
 
@@ -52,7 +69,7 @@ class _Ponto(BaseModel):
 
 
 class NovoRelato(_Ponto):
-    captcha_token: str = ""
+    captcha_token: Annotated[str, Field(max_length=2048), AfterValidator(_texto_gravavel)] = ""
 
 
 class MensagemRelato(_Ponto):
@@ -70,18 +87,11 @@ class RelatoAceito(BaseModel):
 
 
 async def enfileirar(redis: Redis, novo: NovoRelato, autor: UsuarioToken | None) -> RelatoAceito:
-    if autor is None:
-        # A verificação do captcha chega no plano 02-03; até lá, nenhum token anônimo é aceito.
-        raise ErroApi(
-            422,
-            "captcha_token: envio sem login ainda não está disponível. Entre na sua conta.",
-            "captcha_invalido",
-        )
     mensagem = MensagemRelato(
         **novo.model_dump(exclude={"captcha_token"}),
         id=uuid.uuid4(),
-        autor_id=autor.id,
-        anonimo=False,
+        autor_id=autor.id if autor else None,
+        anonimo=autor is None,
         recebido_em=datetime.now(UTC),
     )
     try:
@@ -93,3 +103,34 @@ async def enfileirar(redis: Redis, novo: NovoRelato, autor: UsuarioToken | None)
             503, "Não foi possível confirmar o relato agora. Tente novamente.", "fila_indisponivel"
         ) from erro
     return RelatoAceito(id=mensagem.id)
+
+
+async def enviar_com_login(redis: Redis, novo: NovoRelato, autor: UsuarioToken) -> RelatoAceito:
+    ficha = consumir_local(LIMITE_CONTA, str(autor.id))
+    try:
+        return await enfileirar(redis, novo, autor)
+    except ErroApi:
+        await devolver(redis, ficha)
+        raise
+
+
+async def enviar_anonimo(
+    redis: Redis, http: httpx.AsyncClient, novo: NovoRelato, origem: str
+) -> RelatoAceito:
+    """REQ-06 e REQ-07. Sem Redis ou sem captcha verificável, recusa: nunca aceita no escuro."""
+    exigir_token(novo.captcha_token)
+    try:
+        # Antes do captcha: quem já esgotou o limite não gera chamada à Cloudflare.
+        await conferir(redis, LIMITE_ANONIMO, origem)
+        await consumir(redis, LIMITE_CAPTCHA, origem)
+        await verificar_captcha(http, novo.captcha_token)
+        ficha = await consumir(redis, LIMITE_ANONIMO, origem)
+    except LimitadorIndisponivel as erro:
+        raise ErroApi(
+            503, "Não foi possível receber o relato agora. Tente novamente.", "fila_indisponivel"
+        ) from erro
+    try:
+        return await enfileirar(redis, novo, None)
+    except ErroApi:
+        await devolver(redis, ficha)
+        raise

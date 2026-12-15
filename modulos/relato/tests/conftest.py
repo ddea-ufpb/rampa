@@ -11,6 +11,8 @@ from relato import envio
 from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import async_sessionmaker
 
+from nucleo import limites
+
 
 @pytest.fixture
 async def redis():
@@ -23,6 +25,16 @@ async def redis():
         raise
     yield cliente
     await cliente.aclose()
+
+
+@pytest.fixture(autouse=True)
+def limites_isolados(monkeypatch):
+    """Chaves exclusivas por teste: execuções seguidas da suíte não somam tentativas."""
+    prefixo = f"teste:{uuid.uuid4().hex}"
+    monkeypatch.setattr(limites, "_chave", lambda lim, origem: f"{prefixo}:{lim.nome}:{origem}")
+    yield prefixo
+    limites._bloqueios.clear()
+    limites._contagens.clear()
 
 
 @pytest.fixture

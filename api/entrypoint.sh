@@ -5,8 +5,8 @@ set -eu
 
 alembic -c nucleo/alembic.ini upgrade head
 
+# Sem --forwarded-allow-ips='*': o uvicorn pegaria o IP mais à esquerda, que o cliente forja.
+# A origem do visitante é lida em nucleo/origem.py.
 exec uvicorn rampa_api.main:app \
   --host 0.0.0.0 \
-  --port "${PORT:-8000}" \
-  --proxy-headers \
-  --forwarded-allow-ips='*'
+  --port "${PORT:-8000}"

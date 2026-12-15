@@ -1,4 +1,4 @@
-.PHONY: up down migrate downgrade test lint fmt criar-moderador
+.PHONY: up down migrate downgrade test lint fmt criar-moderador carga-relato
 
 ALEMBIC = uv run alembic -c nucleo/alembic.ini
 
@@ -29,3 +29,7 @@ fmt:
 criar-moderador:
 	@test -n "$(EMAIL)" || { echo "Informe EMAIL=..."; exit 1; }
 	uv run python -m relato.criar_moderador --email "$(EMAIL)"
+
+# Carga de POST /api/relatos na stack local (VAZAO=500 DURACAO_S=60). Apaga o que criou.
+carga-relato:
+	uv run python carga/conferir_relato.py
