@@ -49,7 +49,7 @@ utilizáveis — por relatos de acessibilidade moderados, com confiabilidade atu
 - ✓ CI que falha quando deve (PR #4 bloqueado) e deploy só com CI verde (Render + Vercel) — Phase 1
 
 ### Active (In Progress)
-- Fase 2 (Relato): login, papéis e CORS prontos (02-01); falta envio com fila, anônimo e telas
+- Fase 2 (Relato): login, papéis e CORS (02-01), envio logado com fila e Meus relatos (02-02) prontos; faltam anônimo, limites e telas
 
 ### Planned (Next)
 - Implementação por módulo: relato e moderação (Ricardo), consulta e mapa (José) — escopo completo, 10 telas

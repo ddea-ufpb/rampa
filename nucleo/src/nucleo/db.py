@@ -15,7 +15,10 @@ from nucleo.config import get_settings
 
 @lru_cache
 def get_engine() -> AsyncEngine:
-    return create_async_engine(get_settings().database_url, pool_pre_ping=True)
+    # hide_parameters: o texto do erro vai para o log e traria e-mail, hash e id do autor (REQ-11).
+    return create_async_engine(
+        get_settings().database_url, pool_pre_ping=True, hide_parameters=True
+    )
 
 
 @lru_cache

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API Rampa - Mapa de Acessibilidade
-  version: 1.2.0
+  version: 1.3.0
   description: |
     Contrato único (fonte de verdade a partir de 2026-11-30) entre o frontend (telas C, R, M)
     e o backend. Reconcilia as divergências tela × API do Trabalho 1 e incorpora confiabilidade,
@@ -149,6 +149,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Erro'
+        '503':
+          description: Fila de ingestão indisponível. Sem confirmação de recebimento; em caso raro, repetir o envio gera um segundo relato, tratado como duplicata na moderação.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Erro'
 
     get:
       tags: [consulta]
@@ -230,6 +236,8 @@ paths:
       description: |
         Ação disparada pela tela R05 (Meus Relatos). O backend filtra exclusivamente pelo
         usuário do token; nenhum identificador é aceito do cliente. Inclui todos os status.
+        Devolve os 200 mais recentes, do mais novo para o mais antigo. Um relato recém-aceito
+        pode levar alguns segundos para aparecer.
       security:
         - bearerAuth: []
       responses:

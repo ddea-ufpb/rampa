@@ -28,10 +28,16 @@ Cada módulo tem, sozinho: persistência, API, componente concorrente, desempenh
 
 | ID | Produtor → Consumidor | Meio | Formato | Garantias |
 |---|---|---|---|---|
-| **C1** | relato → moderacao | Stream Redis `relatos:ingestao` | Mensagem JSON: `NovoRelato` (sem `captcha_token`) + `id` (uuid) + `autor_id` (uuid ou `null`) + `anonimo` (bool) + `recebido_em` (ISO 8601) | Entrega pelo menos uma vez; consumidor idempotente por `id`; todo relato persistido entra como `pendente` (REQ-02); 0 perdas em pico de 500 req/s |
+| **C1** | relato → moderacao | Tabela `relato` | Linhas com `status = 'pendente'`: `id`, `geom`, `categoria`, `descricao`, `autor_id`, `anonimo`, `data_envio` | Todo `202` vira exatamente uma linha `pendente` (REQ-02); 0 perdas em pico de 500 req/s; depois de inserir, relato não altera mais a linha |
 | **C2** | moderacao → consulta | View SQL `relatos_publicos` | Colunas do schema `Relato` do openapi.yaml (`id, geom, categoria, descricao, status='aprovado', confiabilidade, origem, data_envio, ultima_confirmacao`) | Só `aprovado` (REQ-04); confiabilidade já decaída na leitura; sem coluna de autor (REQ-11); consulta não escreve |
 | **C3** | moderacao → mapa | Mesma view `relatos_publicos` | Igual a C2 | Igual a C2; mapa agrega mas não altera nem recalcula confiabilidade |
 | **C4** | api → web | HTTP/JSON | `arquitetura/contratos/openapi.yaml` | Payload fora do schema → 422 (REQ-03); rotas públicas sem autor (REQ-11); erros no schema `Erro` |
+
+**Stream `relatos:ingestao` (interno ao módulo relato).** `POST /relatos` enfileira e responde 202; um
+consumidor no processo da API grava na tabela `relato`. Entrega pelo menos uma vez, gravação idempotente
+por `id`. Única exceção ao "todo 202 vira linha": mensagem que o banco recusa (ex.: autor que não existe
+mais, o que a v0.1 não permite, pois não há exclusão de conta) vai para `relatos:falhas` e gera erro no log. Nenhum outro módulo lê o stream
+(decisão do grupo, PR #8; antes, C1 era o próprio stream).
 
 ---
 
@@ -41,7 +47,7 @@ Os duplos permitem que cada consumidor rode seus testes sem o produtor real.
 
 | Contrato | Duplo | Como usar |
 |---|---|---|
-| **C1** | **Duplo C1:** fixture `relatos_ingestao.jsonl` (mensagens válidas, duplicadas e com `id` repetido) + produtor fake que publica a fixture num Redis de teste; do lado do relato, consumidor fake em memória que só coleta mensagens | moderacao testa idempotência e persistência sem o módulo relato; relato testa a publicação sem o consumidor real |
+| **C1** | **Duplo C1:** linhas `pendente` inseridas por SQL na tabela `relato`, sem passar pela fila. No lado do relato, a fixture `modulos/relato/tests/relatos_ingestao.jsonl` (mensagens válidas, repetidas e defeituosas) | moderacao testa fila, decisão e confiabilidade sem o módulo relato; relato testa a gravação sem a API |
 | **C2** | **Duplo C2:** view `relatos_publicos` substituída por tabela de fixture populada a partir de `coleta/corpus.jsonl` convertido (`origem = osm_semente`) + relatos sintéticos, com `confiabilidade` fixa por linha | consulta mede p95 e testa filtros por bbox/raio/categoria sem a moderação |
 | **C3** | **Duplo C3:** a mesma fixture do duplo C2, acrescida de polígonos de regiões de João Pessoa | mapa testa agregação e exportação sem a moderação |
 | **C4** | **Duplo C4:** mock server gerado de `openapi.yaml` (ex.: Prism `prism mock arquitetura/contratos/openapi.yaml`) | web desenvolve e testa as telas sem a API; a API valida respostas contra o mesmo arquivo |
@@ -70,8 +76,8 @@ apenas os duplos?"*
 
 | Módulo | Resposta | Como |
 |---|---|---|
-| `relato` | **Sim** | Publica em Redis de teste e verifica com o consumidor fake (duplo C1); a web usa o duplo C4 |
-| `moderacao` | **Sim** | Consome a fixture de mensagens (duplo C1), persiste, aprova/rejeita e calcula confiabilidade; expõe a view `relatos_publicos` verificável por SQL |
+| `relato` | **Sim** | Publica e consome num Redis de teste e confere as linhas `pendente` (C1); a web usa o duplo C4 |
+| `moderacao` | **Sim** | Lê linhas `pendente` inseridas por SQL (duplo C1), aprova/rejeita e calcula confiabilidade; expõe a view `relatos_publicos` verificável por SQL |
 | `consulta` | **Sim** | Lê a tabela de fixture (duplo C2) com confiabilidade fixa; testa bbox/raio/categorias e mede p95 com Locust |
 | `mapa` | **Sim** | Lê a fixture com regiões (duplo C3); testa agregação e exportação CSV/GeoJSON |
 

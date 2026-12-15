@@ -8,6 +8,7 @@ dependencies = [
     "fastapi>=0.115",
     "nucleo",
     "pydantic[email]>=2.9",
+    "redis>=5.2",
 ]
 
 [tool.uv.sources]
