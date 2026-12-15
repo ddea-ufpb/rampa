@@ -8,7 +8,7 @@ about: "rampa"
 
 ## What This Is
 
-Aplicação web responsiva (PWA mobile-first em React) com API FastAPI + PostGIS + Redis, dividida em
+Aplicação web responsiva (mobile-first em React) com API FastAPI + PostGIS + Redis, dividida em
 quatro módulos independentes — **relato**, **moderação**, **consulta** e **mapa**. Cidadãos relatam
 pontos de acessibilidade urbana por categoria; moderadores validam; uma regra de confiabilidade
 (concordância + decaimento no tempo) qualifica cada ponto; qualquer pessoa consulta o mapa filtrando
@@ -49,10 +49,10 @@ utilizáveis — por relatos de acessibilidade moderados, com confiabilidade atu
 - ✓ CI que falha quando deve (PR #4 bloqueado) e deploy só com CI verde (Render + Vercel) — Phase 1
 
 ### Active (In Progress)
-None yet.
+- Fase 2 (Relato): login, papéis e CORS prontos (02-01); falta envio com fila, anônimo e telas
 
 ### Planned (Next)
-- Implementação por módulo: relato e moderação (Ricardo), consulta e mapa (José) — escopo a recortar para 17/12
+- Implementação por módulo: relato e moderação (Ricardo), consulta e mapa (José) — escopo completo, 10 telas
 - Entrega: carga, p95, README
 
 ### Out of Scope
@@ -64,6 +64,7 @@ None yet.
 - Exclusão de conta (v0.1) — schema mantém `ON DELETE RESTRICT`
 - Confirmação de e-mail no cadastro (v0.1) — prazo
 - Refresh token (v0.1) — JWT de 24 h basta
+- PWA / service worker e modo offline/cache do C01 (v0.1) — cortados pelo grupo em 2026-12-15
 
 ## Target Users
 
@@ -103,9 +104,9 @@ Fonte externa: OpenStreetMap via Overpass (tags `wheelchair`, `tactile_paving`, 
 - OSM sob ODbL → atribuição obrigatória no mapa
 
 ### Business Constraints
-- Entrega final: **2026-12-17** (~17 dias a partir do init); entregas intermediárias por seção
+- Entrega final: era **2026-12-17**; segundo Ricardo (PR #8), o prazo foi reajustado com o professor. **Nova data a confirmar**; entregas intermediárias por seção
 - Equipe: 2 integrantes — **Ricardo**: relato + moderação (fases 2–3); **José**: consulta + mapa (fases 4–5)
-- Prazo apertado: Fase 1 fechou em 2026-12-15 (meta era 03/12); restam 2 dias para as fases 2–6
+- Fase 1 fechou em 2026-12-15 (meta era 03/12); datas das fases 2–6 serão redefinidas com a nova data de entrega
 - Infra 100% gratuita
 
 ### Compliance Constraints
@@ -141,6 +142,19 @@ Fonte externa: OpenStreetMap via Overpass (tags `wheelchair`, `tactile_paving`, 
 | Merges na `main` só pelo Ricardo | Vercel Hobby bloqueia deploy de commit de autor fora do time (`TEAM_ACCESS_REQUIRED`) | 2026-12-10 | Active |
 | Render usa conexão direta do Neon (sem pooler) | asyncpg + pooler em modo transação exige desligar statement cache | 2026-12-10 | Active |
 | Migrations expand/contract; mudanças de API aditivas até a Fase 6 | Hook do Render só enfileira; Vercel pode publicar antes da API | 2026-12-10 | Active |
+| Escopo completo: 10 telas (R01–R05, M01–M02, C01–C03); R05 e M02 mantidas. Corta só PWA e offline/cache do C01 | Prazo reajustado (resposta do Ricardo) | 2026-12-15 | Active (José a confirmar em consulta/mapa) |
+| Consumidor da fila dentro do processo da API (lifespan): consumer group em `relatos:ingestao`, `INSERT … ON CONFLICT DO NOTHING`, depois `XACK`; `XAUTOCLAIM` para pendentes | Render free não tem worker; reprocessar não duplica nem perde | 2026-12-15 | Active |
+| IP do limite anônimo = último valor de `X-Forwarded-For` | O primeiro é forjável pelo cliente | 2026-12-15 | Active |
+| Turnstile: `VITE_TURNSTILE_SITE_KEY` (Vercel) e `TURNSTILE_SECRET` (Render); chaves de teste da Cloudflare em dev/CI | Chaves já cadastradas, segundo Ricardo | 2026-12-15 | Active |
+| Peso do relato (1,0 logado; 0,5 anônimo) derivado de `anonimo`, lido pela moderação | Coluna já existe no schema | 2026-12-15 | Active |
+| Decisões simultâneas sobre o mesmo relato: a segunda recebe 409 (componente concorrente da moderação) | Unicidade já garantida no schema | 2026-12-15 | Active |
+| M01 atualiza por polling de 15 s; moderador vê o e-mail do autor ou "Anônimo" | Sem WebSocket/SSE; autor só na rota restrita | 2026-12-15 | Active |
+| Um pino por grupo de duplicatas (mesma categoria, ≤ 15 m): o mais recente, com a confiabilidade do grupo | Hoje `relatos_publicos` devolve todos; a view muda na Fase 3 | 2026-12-15 | Active |
+| Confiabilidade recalculada só na aprovação, para todo o grupo; `ultima_confirmacao` = data da aprovação; decaimento na leitura | Uma única fonte de verdade | 2026-12-15 | Active |
+| Base do frontend (router, mapa, cliente HTTP, layout) feita pelo José; Ricardo usa mock do contrato até lá | Evita conflito em `web/` | 2026-12-15 | Proposed (aguarda José) |
+| Semente gravada como `aprovado`/`osm_semente`, com confiabilidade de uma função da moderação | Só a moderação define confiabilidade | 2026-12-15 | Proposed (aguarda José) |
+| R03 também oferece `acesso_geral` e `barreira_fisica`; filtro do contrato passa de 4 para 6 categorias | Mesmo vocabulário para semente e usuários | 2026-12-15 | Proposed (aguarda José) |
+| Desempenho e instruções de uso no `README.md` final, sem relatório separado | Evita duplicação | 2026-12-15 | Active |
 
 ## Success Metrics
 
@@ -159,7 +173,7 @@ Fonte externa: OpenStreetMap via Overpass (tags `wheelchair`, `tactile_paving`, 
 
 | Layer | Technology | Notes |
 |-------|------------|-------|
-| Frontend | React + react-leaflet (PWA, mobile-first) | Tiles OSM; WCAG 2.2 AA |
+| Frontend | React + react-leaflet (mobile-first) | Tiles OSM; WCAG 2.2 AA |
 | Backend | Python + FastAPI + Pydantic | Rotas async |
 | Banco | PostgreSQL + PostGIS | `Geometry(Point, 4326)` |
 | Fila/rate limit | Redis | Buffer de ingestão + limite anônimo |
@@ -189,5 +203,5 @@ Quick Reference:
 
 ---
 *PROJECT.md — Updated when requirements or context change*
-*Last updated: 2026-12-15 after Phase 1*
+*Last updated: 2026-12-15 after Ricardo's answers (PR #8)*
 *Created: 2026-11-30*

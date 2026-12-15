@@ -17,8 +17,8 @@ phases = 6
 [phase]
 number = 2
 name = "Relato"
-status = "not_started"
-plans_completed = 0
+status = "in_progress"
+plans_completed = 1
 
 [loop]
 position = "IDLE"
@@ -27,6 +27,6 @@ position = "IDLE"
 groom = true
 
 [stats]
-total_plans = 3
+total_plans = 4
 total_phases = 6
-last_activity = "2026-12-15T12:00:00-03:00"
+last_activity = "2026-12-15T18:01:04-03:00"
