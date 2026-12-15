@@ -1,4 +1,4 @@
-"""Fixtures de banco: cria `<db>_test`, aplica as migrations e isola cada teste numa transação.
+"""Fixtures de nucleo, api e módulos: banco `<db>_test` migrado e cada teste numa transação.
 
 Os testes de schema exigem o PostGIS do docker compose (`make up`). Se o banco não estiver
 acessível, a suíte falha — a menos que RAMPA_SKIP_DB=1, caso em que esses testes são pulados.
@@ -8,15 +8,18 @@ import asyncio
 import os
 from pathlib import Path
 
+# Antes de qualquer leitura de Settings: os testes não dependem do .env de quem roda.
+os.environ.setdefault("JWT_SECRET", "segredo-somente-para-testes-automatizados")
+
 import asyncpg
 import pytest
 from alembic import command
 from alembic.config import Config
 from nucleo.config import get_settings
 from sqlalchemy.engine import make_url
-from sqlalchemy.ext.asyncio import AsyncConnection, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, create_async_engine
 
-ALEMBIC_INI = Path(__file__).resolve().parents[1] / "alembic.ini"
+ALEMBIC_INI = Path(__file__).resolve().parent / "nucleo" / "alembic.ini"
 
 
 def _urls() -> tuple[str, str]:
@@ -77,3 +80,12 @@ async def conn(engine_teste) -> AsyncConnection:
             yield conexao
         finally:
             await transacao.rollback()
+
+
+@pytest.fixture
+async def sessao(conn) -> AsyncSession:
+    """Sessão sobre `conn`: commit do código testado vira savepoint e é desfeito no fim do teste."""
+    async with AsyncSession(
+        bind=conn, expire_on_commit=False, join_transaction_mode="create_savepoint"
+    ) as sessao:
+        yield sessao

@@ -1,4 +1,4 @@
-.PHONY: up down migrate downgrade test lint fmt
+.PHONY: up down migrate downgrade test lint fmt criar-moderador
 
 ALEMBIC = uv run alembic -c nucleo/alembic.ini
 
@@ -24,3 +24,8 @@ lint:
 fmt:
 	uv run ruff check --fix .
 	uv run ruff format .
+
+# Uso: make criar-moderador EMAIL=pessoa@example.com (a senha é pedida no terminal)
+criar-moderador:
+	@test -n "$(EMAIL)" || { echo "Informe EMAIL=..."; exit 1; }
+	uv run python -m relato.criar_moderador --email "$(EMAIL)"

@@ -3,7 +3,7 @@
 from functools import lru_cache
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from pydantic import field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # O dialeto asyncpg repassa cada parâmetro da query como kwarg de asyncpg.connect(); parâmetros
@@ -34,10 +34,12 @@ def normalizar_database_url(url: str) -> str:
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
 
     database_url: str = "postgresql+asyncpg://rampa:rampa@localhost:55432/rampa"
     redis_url: str = "redis://localhost:56379/0"
+    # No ambiente, CORS_ORIGENS é uma lista JSON.
+    cors_origens: list[str] = ["https://rampa-web-tau.vercel.app", "http://localhost:5173"]
 
     @field_validator("database_url")
     @classmethod
@@ -45,6 +47,20 @@ class Settings(BaseSettings):
         return normalizar_database_url(valor)
 
 
+class SettingsAuth(BaseSettings):
+    """Separada de Settings: migrations e CLIs usam o banco, mas não assinam token."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", hide_input_in_errors=True)
+
+    # Sem default: um segredo conhecido permitiria forjar token.
+    jwt_secret: SecretStr = Field(min_length=32)
+
+
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+@lru_cache
+def get_settings_auth() -> SettingsAuth:
+    return SettingsAuth()

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API Rampa - Mapa de Acessibilidade
-  version: 1.1.0
+  version: 1.2.0
   description: |
     Contrato único (fonte de verdade a partir de 2026-11-30) entre o frontend (telas C, R, M)
     e o backend. Reconcilia as divergências tela × API do Trabalho 1 e incorpora confiabilidade,
@@ -481,6 +481,7 @@ components:
           type: string
           format: password
           minLength: 8
+          maxLength: 128
 
     Token:
       type: object

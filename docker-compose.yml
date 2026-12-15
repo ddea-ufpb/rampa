@@ -32,6 +32,7 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-rampa}:${POSTGRES_PASSWORD:-rampa}@db:5432/${POSTGRES_DB:-rampa}
       REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: ${JWT_SECRET:-somente-desenvolvimento-local-nao-usar-em-producao}
     ports:
       - "127.0.0.1:${RAMPA_API_PORT:-58000}:8000"
     depends_on:
