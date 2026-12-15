@@ -38,6 +38,12 @@ class Settings(BaseSettings):
 
     database_url: str = "postgresql+asyncpg://rampa:rampa@localhost:55432/rampa"
     redis_url: str = "redis://localhost:56379/0"
+    # Posição do visitante em X-Forwarded-For, contada da direita. Medida no Render em 2026-12-15:
+    # os 2 últimos valores são do Cloudflare e do balanceador; o cliente só forja os da esquerda.
+    posicao_visitante: int = Field(default=3, ge=1)
+    # Sem segredo, só o envio anônimo fica indisponível.
+    turnstile_secret: SecretStr | None = None
+    turnstile_hostnames: list[str] = ["rampa-web-tau.vercel.app"]
     # No ambiente, CORS_ORIGENS é uma lista JSON.
     cors_origens: list[str] = ["https://rampa-web-tau.vercel.app", "http://localhost:5173"]
 

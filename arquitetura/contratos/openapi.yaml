@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API Rampa - Mapa de Acessibilidade
-  version: 1.3.0
+  version: 1.4.0
   description: |
     Contrato único (fonte de verdade a partir de 2026-11-30) entre o frontend (telas C, R, M)
     e o backend. Reconcilia as divergências tela × API do Trabalho 1 e incorpora confiabilidade,
@@ -74,6 +74,10 @@ paths:
                 $ref: '#/components/schemas/Erro'
         '422':
           $ref: '#/components/responses/ErroValidacao'
+        '429':
+          $ref: '#/components/responses/MuitasTentativas'
+        '503':
+          $ref: '#/components/responses/Ocupado'
 
   /auth/login:
     post:
@@ -102,6 +106,10 @@ paths:
                 $ref: '#/components/schemas/Erro'
         '422':
           $ref: '#/components/responses/ErroValidacao'
+        '429':
+          $ref: '#/components/responses/MuitasTentativas'
+        '503':
+          $ref: '#/components/responses/Ocupado'
 
   /relatos:
     post:
@@ -112,7 +120,7 @@ paths:
         Ação disparada pela tela R03 (Formulário). Ingestão assíncrona: o relato é enfileirado
         (Redis) e persistido com status `pendente` (REQ-02). Autenticação opcional — sem
         `Authorization`, o campo `captcha_token` é obrigatório (REQ-06) e a origem anônima está
-        sujeita a limite de 5 relatos por hora (REQ-07).
+        sujeita a limite de 5 relatos por hora (REQ-07). Com login, o limite é de 60 por hora por conta.
       security:
         - {}
         - bearerAuth: []
@@ -138,7 +146,7 @@ paths:
         '422':
           $ref: '#/components/responses/ErroValidacao'
         '429':
-          description: Limite de relatos anônimos por tempo excedido.
+          description: Limite de envios por tempo excedido (por origem, sem login; por conta, com login).
           headers:
             Retry-After:
               description: Segundos até nova tentativa ser aceita.
@@ -150,7 +158,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Erro'
         '503':
-          description: Fila de ingestão indisponível. Sem confirmação de recebimento; em caso raro, repetir o envio gera um segundo relato, tratado como duplicata na moderação.
+          description: Fila de ingestão ou, no envio anônimo, verificação do captcha indisponível. Sem confirmação de recebimento; em caso raro, repetir o envio gera um segundo relato, tratado como duplicata na moderação.
           content:
             application/json:
               schema:
@@ -450,6 +458,29 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Erro'
+    MuitasTentativas:
+      description: Limite de tentativas por origem excedido.
+      headers:
+        Retry-After:
+          description: Segundos até nova tentativa ser aceita.
+          schema:
+            type: integer
+            minimum: 1
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
+    Ocupado:
+      description: Muitos acessos simultâneos; tentar de novo em instantes.
+      headers:
+        Retry-After:
+          schema:
+            type: integer
+            minimum: 1
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Erro'
     NaoAutenticado:
       description: Token ausente, inválido ou expirado.
       content:
@@ -527,6 +558,7 @@ components:
           maxLength: 500
         captcha_token:
           type: string
+          maxLength: 2048
           description: Token Cloudflare Turnstile.
 
     RelatoAceito:

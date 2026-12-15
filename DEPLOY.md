@@ -30,6 +30,9 @@ se a migration falhar, o container não sobe e o Render mantém a versão anteri
 | `DATABASE_URL` | Conexão **direta** do Neon, copiada como o painel entrega (`postgresql://…?sslmode=require…`). A app converte para `postgresql+asyncpg://…?ssl=require` e remove `channel_binding`. A conexão com pooler não é usada: com asyncpg ela exigiria desligar o cache de statements, e o tráfego é baixo. |
 | `REDIS_URL` | URL `rediss://` do Upstash |
 | `JWT_SECRET` | **Obrigatório**, mínimo 32 caracteres (`openssl rand -hex 32`). Sem ele o container não sobe e o Render mantém a versão anterior. Trocar o valor invalida todos os logins. |
+| `TURNSTILE_SECRET` | Segredo do widget Turnstile. Sem ele, ou com valor errado, só o envio sem login responde 503. |
+| `TURNSTILE_HOSTNAMES` | Opcional, lista JSON dos sites onde o captcha vale. Padrão: `["rampa-web-tau.vercel.app"]`. Mudar se o endereço do frontend mudar. |
+| `POSICAO_VISITANTE` | Opcional, padrão 3. Ver "IP do visitante", abaixo. |
 | `CORS_ORIGENS` | Opcional, lista JSON. Padrão: `["https://rampa-web-tau.vercel.app","http://localhost:5173"]` |
 
 ## Segredos no GitHub (Settings → Secrets and variables → Actions)
@@ -80,6 +83,20 @@ gravados são retomados cerca de 1 minuto depois de ela voltar.
   erro no log do Render. Para ver: console do Upstash → `XRANGE relatos:falhas - +`. Esse stream contém a
   descrição e o id do autor: não copie para issues nem PRs.
 
+## Limites por origem
+
+| Ação | Limite | Com o Redis fora |
+|---|---|---|
+| Relato sem login | 5 por hora | recusa (503) |
+| Relato com login | 60 por hora por conta, contados na memória da API | recusa (503) |
+| Captcha conferido | 30 em 15 min | recusa (503) |
+| Login com senha errada | 10 em 15 min por e-mail + origem; 30 em 15 min por origem; 150 logins em 15 min no total | conta na memória da API |
+| Registro | 20 por hora | conta na memória da API |
+
+Cada origem tem no máximo 6 logins ou registros em andamento; o excedente recebe 503 e pode repetir em 2 s.
+Quem está na mesma rede divide os limites. O Redis guarda só um código derivado do IP e do e-mail com
+o `JWT_SECRET`, nunca os valores; trocar o segredo zera as contagens.
+
 ## Regras e limitações conhecidas
 
 - **Merges na `main` são feitos pelo Ricardo.** O projeto da Vercel está no time Hobby do Ricardo,
@@ -95,6 +112,7 @@ gravados são retomados cerca de 1 minuto depois de ela voltar.
 - **Frontend pode chegar antes da API.** O deploy hook do Render só enfileira o build; o job publica
   a Vercel em seguida, sem esperar a API ficar live. Até isso ser resolvido (Fase 6), mudanças de
   API devem ser aditivas: o frontend novo precisa funcionar com a API anterior.
-- **IP do cliente.** O uvicorn confia em `X-Forwarded-For` de qualquer origem; o valor mais à
-  esquerda é controlado pelo cliente. Rate limit por IP (Fase 2) deve usar o hop adicionado pelo
-  proxy do Render (o mais à direita), não `request.client.host`.
+- **IP do visitante.** No Render, é o **3º valor de `X-Forwarded-For` contado da direita** (medido em
+  2026-12-15; os dois últimos são do Cloudflare e do balanceador). O que o cliente forja fica à esquerda
+  e é ignorado. Se o Render mudar a cadeia, aparece o erro "X-Forwarded-For com N valores" no log:
+  medir de novo e ajustar `POSICAO_VISITANTE`.

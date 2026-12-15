@@ -17,20 +17,20 @@ See: .paul/PROJECT.md (updated 2026-12-15)
 
 Milestone: v0.1 Initial Release
 Phase: 2 of 6 (Relato) — In Progress
-Plan: 02-02 completo (2 de 4); próximo: 02-03
-Status: Ready to plan 02-03
-Last activity: 2026-12-15 — 02-02 implementado: POST /relatos logado, consumidor, GET /relatos/meus
+Plan: 02-03 completo (3 de 4); próximo: 02-04
+Status: Ready to plan 02-04 (bloqueado pela base do frontend) ou backend da Fase 3
+Last activity: 2026-12-15 — relato anônimo, limites e carga implementados; TURNSTILE_SECRET no Render confirmado pelo usuário
 
 Progress:
 - Milestone: [██░░░░░░░░] 17% (1 de 6 fases)
-- Phase 2: [█████░░░░░] 50% (2 de 4 planos)
+- Phase 2: [███████░░░] 75% (3 de 4 planos)
 
 ## Loop Position
 
 Current loop state:
 ```
 PLAN ──▶ APPLY ──▶ UNIFY
-  ✓        ✓        ✓     [Loop 02-02 fechado]
+  ✓        ✓        ✓     [Loop 02-03 fechado]
 ```
 
 ## Accumulated Context
@@ -47,10 +47,10 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - 2026-12-15 (PR #8): escopo completo, 10 telas; consumidor no processo da API; um pino por grupo; demais decisões em PROJECT.md
 
 ### Deferred Issues
-- Fase 2 (rate limit por IP): `--forwarded-allow-ips='*'` deixa cliente forjar X-Forwarded-For; usar o hop mais à direita (proxy do Render), não `request.client.host`
+- 02-03: medido no Render: visitante = 3º valor da direita de X-Forwarded-For (PR #11)
+- 02-03: conta com login limitada a 60 relatos por hora (decisão do usuário); contagem na memória da API
 - 02-03: `/auth/*` publicado sem limite de tentativas e com fila de hash sem teto; o limitador deve cobrir login e registro
-- JWT_SECRET: Ricardo confirmou o cadastro no Render (2026-12-15); a API aceitaria o valor de desenvolvimento de .env.example, então vale conferir que é outro
-- 02-02: suporte do Upstash a streams/BLOCK não confirmado pela documentação; testar em produção após o deploy
+- Produção tem 1 conta e 1 relato de teste (teste-fila-69794760@example.com; pendente): rejeitar na Fase 3 ou apagar no banco
 - 02-02: repetir envio após timeout cria segundo relato (sem chave de idempotência); moderação trata como duplicata
 - Fase 4: consulta deve mapear a view campo a campo (view expõe `geom`)
 - Fase 6: job deploy publica Vercel sem esperar o Render ficar live; até lá, mudanças de API só aditivas
@@ -66,15 +66,15 @@ PLAN ──▶ APPLY ──▶ UNIFY
 - Entrega: print do PR #4 a cargo do Ricardo
 
 ### Git State
-Branch: fase-02-relato-envio (a partir da main, após o PR #9)
+Branch: fase-02-relato-anonimo (a partir da main, após o PR #10)
 Feature branches merged: none
 
 ## Session Continuity
 
 Last session: 2026-12-15
-Stopped at: 02-02 fechado
-Next action: teste da fila em produção após o deploy; /paul:plan 02-03 (anônimo, limites, Locust); cobrar respostas do José
-Resume file: .paul/phases/02-relato/02-02-SUMMARY.md
+Stopped at: 02-03 fechado
+Next action: após o deploy, conferir TURNSTILE_SECRET (captcha falso → 422); cobrar José; escolher 02-04 ou Fase 3
+Resume file: .paul/phases/02-relato/02-03-SUMMARY.md
 
 ---
 *STATE.md — Updated after every significant action*

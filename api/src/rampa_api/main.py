@@ -5,7 +5,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from consulta.router import router as consulta_router
-from fastapi import APIRouter, FastAPI, Request
+from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from mapa.router import router as mapa_router
@@ -14,6 +14,7 @@ from nucleo.config import get_settings, get_settings_auth
 from nucleo.db import get_engine
 from nucleo.erros import instalar_tratadores
 from nucleo.fila import get_redis
+from relato.captcha import get_http
 from relato.consumidor import consumidor_ativo
 from relato.router import router as relato_router
 from sqlalchemy import text
@@ -25,10 +26,17 @@ async def ciclo_de_vida(_: FastAPI) -> AsyncIterator[None]:
     async with consumidor_ativo():
         yield
     await get_redis().aclose()
+    await get_http().aclose()
     await get_engine().dispose()
 
 
-app = FastAPI(title="API Rampa - Mapa de Acessibilidade", version="1.3.0", lifespan=ciclo_de_vida)
+app = FastAPI(
+    title="API Rampa - Mapa de Acessibilidade",
+    version="1.4.0",
+    # O redirecionamento usaria http:// atrás do proxy, e o cliente reenviaria o token sem TLS.
+    redirect_slashes=False,
+    lifespan=ciclo_de_vida,
+)
 instalar_tratadores(app)
 get_settings_auth()  # sem JWT_SECRET válido a API não sobe, em vez de falhar no primeiro login
 # Sem credentials: o token vai no header Authorization, não em cookie.
@@ -56,24 +64,8 @@ async def _checar_redis() -> None:
     await get_redis().ping()
 
 
-def _diagnostico_proxies(request: Request) -> str:
-    """Temporário (plano 02-03): em que posição de X-Forwarded-For o Render põe o visitante.
-
-    Só contagens, nunca o IP. `cliente` conta da direita; 0 = nenhuma posição coincide.
-    """
-    cadeia = [
-        valor.strip()
-        for linha in request.headers.getlist("x-forwarded-for")
-        for valor in linha.split(",")
-    ]
-    visitante = request.headers.get("cf-connecting-ip")
-    posicoes = [i for i, valor in enumerate(reversed(cadeia), start=1) if valor == visitante]
-    return f"total={len(cadeia)}; cliente={posicoes[0] if posicoes else 0}"
-
-
 @api.get("/saude", tags=["infra"], operation_id="get_saude")
-async def saude(request: Request) -> JSONResponse:
-    headers = {"X-Rampa-Proxies": _diagnostico_proxies(request)}
+async def saude() -> JSONResponse:
     estado = {"status": "ok", "db": "ok", "redis": "ok"}
     for nome, checagem in (("db", _checar_db), ("redis", _checar_redis)):
         try:
@@ -82,8 +74,8 @@ async def saude(request: Request) -> JSONResponse:
             estado[nome] = "falha"
     if "falha" in estado.values():
         estado["status"] = "falha"
-        return JSONResponse(estado, status_code=503, headers=headers)
-    return JSONResponse(estado, headers=headers)
+        return JSONResponse(estado, status_code=503)
+    return JSONResponse(estado)
 
 
 for modulo_router in (relato_router, moderacao_router, consulta_router, mapa_router):
