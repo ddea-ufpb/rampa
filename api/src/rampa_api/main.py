@@ -4,16 +4,28 @@ import asyncio
 
 from consulta.router import router as consulta_router
 from fastapi import APIRouter, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from mapa.router import router as mapa_router
 from moderacao.router import router as moderacao_router
-from nucleo.config import get_settings
+from nucleo.config import get_settings, get_settings_auth
 from nucleo.db import get_engine
+from nucleo.erros import instalar_tratadores
 from redis.asyncio import Redis
 from relato.router import router as relato_router
 from sqlalchemy import text
 
-app = FastAPI(title="API Rampa - Mapa de Acessibilidade", version="1.1.0")
+app = FastAPI(title="API Rampa - Mapa de Acessibilidade", version="1.2.0")
+instalar_tratadores(app)
+get_settings_auth()  # sem JWT_SECRET válido a API não sobe, em vez de falhar no primeiro login
+# Sem credentials: o token vai no header Authorization, não em cookie.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=get_settings().cors_origens,
+    allow_methods=["GET", "POST", "PATCH"],
+    allow_headers=["Authorization", "Content-Type"],
+    expose_headers=["Retry-After"],
+)
 
 api = APIRouter(prefix="/api")
 

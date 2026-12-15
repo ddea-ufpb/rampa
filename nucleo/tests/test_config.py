@@ -1,7 +1,8 @@
 """Normalização das URLs fornecidas pelos painéis do Neon/Upstash (sem banco)."""
 
 import pytest
-from nucleo.config import Settings, normalizar_database_url
+from nucleo.config import Settings, SettingsAuth, normalizar_database_url
+from pydantic import ValidationError
 
 
 @pytest.mark.parametrize(
@@ -36,3 +37,22 @@ def test_remove_parametros_libpq_que_o_asyncpg_nao_aceita():
         "&application_name=rampa&connect_timeout=10"
     )
     assert url == "postgresql+asyncpg://u:p@h/db?ssl=require&timeout=10"
+
+
+def test_sem_jwt_secret_nao_configura(monkeypatch):
+    monkeypatch.delenv("JWT_SECRET", raising=False)
+    with pytest.raises(ValidationError, match="jwt_secret"):
+        SettingsAuth(_env_file=None)
+
+
+def test_jwt_secret_curto_e_recusado_sem_vazar_o_valor(monkeypatch):
+    monkeypatch.setenv("JWT_SECRET", "curto-demais")
+    with pytest.raises(ValidationError) as erro:
+        SettingsAuth(_env_file=None)
+    assert "jwt_secret" in str(erro.value)
+    assert "curto-demais" not in str(erro.value)
+
+
+def test_cors_origens_por_ambiente(monkeypatch):
+    monkeypatch.setenv("CORS_ORIGENS", '["https://outra.example"]')
+    assert Settings(_env_file=None).cors_origens == ["https://outra.example"]

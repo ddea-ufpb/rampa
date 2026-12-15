@@ -29,7 +29,8 @@ se a migration falhar, o container não sobe e o Render mantém a versão anteri
 |---|---|
 | `DATABASE_URL` | Conexão **direta** do Neon, copiada como o painel entrega (`postgresql://…?sslmode=require…`). A app converte para `postgresql+asyncpg://…?ssl=require` e remove `channel_binding`. A conexão com pooler não é usada: com asyncpg ela exigiria desligar o cache de statements, e o tráfego é baixo. |
 | `REDIS_URL` | URL `rediss://` do Upstash |
-| `JWT_SECRET` | Mesmo valor do segredo do GitHub (`openssl rand -hex 32`) |
+| `JWT_SECRET` | **Obrigatório**, mínimo 32 caracteres (`openssl rand -hex 32`). Sem ele o container não sobe e o Render mantém a versão anterior. Trocar o valor invalida todos os logins. |
+| `CORS_ORIGENS` | Opcional, lista JSON. Padrão: `["https://rampa-web-tau.vercel.app","http://localhost:5173"]` |
 
 ## Segredos no GitHub (Settings → Secrets and variables → Actions)
 
@@ -51,6 +52,21 @@ make test
 curl localhost:58000/api/saude
 cd web && npm ci && npm run dev
 ```
+
+## Criar moderador em produção
+
+Rode na sua máquina, apontando para o banco do Neon. `read -rs` evita que a URL apareça na tela ou
+fique no histórico do shell; a senha do moderador é pedida em seguida, também sem eco.
+
+```bash
+read -rs DATABASE_URL && export DATABASE_URL   # cole a conexão direta do Neon e tecle Enter
+make criar-moderador EMAIL=pessoa@example.com
+unset DATABASE_URL
+```
+
+Se a conta já existe, o comando pede a **senha atual dela** e só então promove; a senha não muda. Isso
+impede promover uma conta que outra pessoa registrou com o e-mail do moderador, já que o cadastro não
+confirma e-mail. Se for esse o caso, use outro e-mail.
 
 ## Regras e limitações conhecidas
 
