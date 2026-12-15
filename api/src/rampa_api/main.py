@@ -5,7 +5,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from consulta.router import router as consulta_router
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from mapa.router import router as mapa_router
@@ -56,8 +56,24 @@ async def _checar_redis() -> None:
     await get_redis().ping()
 
 
+def _diagnostico_proxies(request: Request) -> str:
+    """Temporário (plano 02-03): em que posição de X-Forwarded-For o Render põe o visitante.
+
+    Só contagens, nunca o IP. `cliente` conta da direita; 0 = nenhuma posição coincide.
+    """
+    cadeia = [
+        valor.strip()
+        for linha in request.headers.getlist("x-forwarded-for")
+        for valor in linha.split(",")
+    ]
+    visitante = request.headers.get("cf-connecting-ip")
+    posicoes = [i for i, valor in enumerate(reversed(cadeia), start=1) if valor == visitante]
+    return f"total={len(cadeia)}; cliente={posicoes[0] if posicoes else 0}"
+
+
 @api.get("/saude", tags=["infra"], operation_id="get_saude")
-async def saude() -> JSONResponse:
+async def saude(request: Request) -> JSONResponse:
+    headers = {"X-Rampa-Proxies": _diagnostico_proxies(request)}
     estado = {"status": "ok", "db": "ok", "redis": "ok"}
     for nome, checagem in (("db", _checar_db), ("redis", _checar_redis)):
         try:
@@ -66,8 +82,8 @@ async def saude() -> JSONResponse:
             estado[nome] = "falha"
     if "falha" in estado.values():
         estado["status"] = "falha"
-        return JSONResponse(estado, status_code=503)
-    return JSONResponse(estado)
+        return JSONResponse(estado, status_code=503, headers=headers)
+    return JSONResponse(estado, headers=headers)
 
 
 for modulo_router in (relato_router, moderacao_router, consulta_router, mapa_router):
